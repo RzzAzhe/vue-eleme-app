@@ -473,7 +473,7 @@
       initCoupons() {
         const supports = this.seller.supports || [];
         this.coupons = [];
-        
+
         supports.forEach((support, index) => {
           const coupon = this.parseCoupon(support, index);
           if (coupon) {
@@ -484,7 +484,7 @@
       parseCoupon(support, index) {
         const description = support.description;
         const type = support.type;
-        
+
         if (type === 0 && description.includes('满') && description.includes('减')) {
           const match = description.match(/满(\d+)减(\d+)/);
           if (match) {
@@ -499,7 +499,7 @@
             };
           }
         }
-        
+
         if (type === 1 && description.includes('折')) {
           return {
             id: index,
@@ -510,7 +510,7 @@
             payType: 'any'
           };
         }
-        
+
         if (type === 2) {
           return {
             id: index,
@@ -521,33 +521,33 @@
             payType: 'any'
           };
         }
-        
+
         return null;
       },
       checkCouponAvailable(coupon) {
         const goodsTotal = parseFloat(this.goodsTotal);
-        
+
         if (coupon.payType === 'online' && this.selectedPay === 'balance') {
           return false;
         }
-        
+
         if (coupon.minAmount && goodsTotal < coupon.minAmount) {
           return false;
         }
-        
+
         return true;
       },
       getCouponTip(coupon) {
         const goodsTotal = parseFloat(this.goodsTotal);
-        
+
         if (coupon.payType === 'online' && this.selectedPay === 'balance') {
           return '仅限在线支付使用';
         }
-        
+
         if (coupon.minAmount && goodsTotal < coupon.minAmount) {
           return `还差￥${(coupon.minAmount - goodsTotal).toFixed(1)}元可用`;
         }
-        
+
         return '不可使用';
       },
       selectCoupon(index, coupon) {
