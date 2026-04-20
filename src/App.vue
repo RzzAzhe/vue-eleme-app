@@ -60,17 +60,33 @@
   .tab
     display: flex
     width: 100%
-    height: 40px
-    line-height: 40px
-    // border-bottom: 1px solid rgba(7, 17, 27, 0.1)
-    border-1px(rgba(7, 17, 27, 0.1))
+    height: 44px
+    line-height: 44px
+    border-1px(rgba(7, 17, 27, 0.08))
+    background: #fff
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04)
     .tab-item
       flex: 1
       text-align: center
+      position: relative
       & > a
         display: block
         font-size: 14px
-        color: rgb(77, 85, 93)
+        color: rgb(147, 153, 159)
+        text-decoration: none
+        transition: color 0.2s, font-weight 0.2s
+        font-weight: 500
         &.active
-          color: rgb(240, 20, 20)
+          color: #ff6b6b
+          font-weight: 600
+          &:after
+            content: ''
+            position: absolute
+            bottom: 0
+            left: 50%
+            transform: translateX(-50%)
+            width: 32px
+            height: 3px
+            background: linear-gradient(90deg, #ff6b6b, #ff8e8e)
+            border-radius: 2px
 </style>

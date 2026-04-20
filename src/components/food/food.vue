@@ -171,14 +171,14 @@
     .image-header
       position: relative
       width: 100%
-      height: 0
-      padding-top: 100%
+      max-height: 300px
+      overflow: hidden
+      background: #f5f5f5
       img
-        position: absolute
-        top: 0
-        left: 0
         width: 100%
-        height: 100%
+        height: 300px
+        object-fit: cover
+        display: block
       .back
         position: absolute
         top: 10px
