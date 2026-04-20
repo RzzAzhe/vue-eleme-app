@@ -162,6 +162,8 @@
     left: 0
     width: 100%
     overflow: hidden
+    .seller-content
+      min-height: 101%
     .overview
       position: relative
       padding: 18px

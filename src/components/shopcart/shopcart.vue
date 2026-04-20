@@ -186,7 +186,14 @@
         if (this.totalPrice < this.minPrice) {
           return;
         }
-        window.alert(`支付${this.totalPrice}元`);
+        this.$router.push({
+          path: '/payment',
+          params: {
+            selectFoods: this.selectFoods,
+            deliveryPrice: this.deliveryPrice,
+            minPrice: this.minPrice
+          }
+        });
       },
       addFood(target) {
         this.drop(target);
@@ -243,98 +250,116 @@
     bottom: 0
     z-index: 50
     width: 100%
-    height: 48px
+    height: 52px
     .content
       display: flex
-      background: #141d27
+      background: #fff
       font-size: 0
       color: rgba(255, 255, 255, 0.4)
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08)
+      border-radius: 16px 16px 0 0
       .content-left
         flex: 1
+        padding: 0 12px
+        display: flex
+        align-items: center
         .logo-wrapper
           display: inline-block
           vertical-align: top
           position: relative
-          top: -10px
+          top: -16px
           margin: 0 12px
-          padding: 6px
-          width: 56px
-          height: 56px
+          padding: 8px
+          width: 60px
+          height: 60px
           box-sizing: border-box
           border-radius: 50%
-          background: #141d27
+          background: #fff
+          box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08)
           .logo
             width: 100%
             height: 100%
             border-radius: 50%
             text-align: center
-            background: #2b343c
+            background: linear-gradient(135deg, #f0f0f0, #e8e8e8)
+            transition: all 0.3s ease
             &.highlight
-              background: rgb(0, 160, 220)
+              background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
+              box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3)
             .icon-shopping_cart
               line-height: 44px
-              font-size: 24px
-              color: #80858a
+              font-size: 26px
+              color: #999
+              transition: all 0.3s ease
               &.highlight
                 color: #fff
           .num
             position: absolute
             top: 0
             right: 0
-            width: 24px
-            height: 16px
-            line-height: 16px
+            width: 26px
+            height: 18px
+            line-height: 18px
             text-align: center
-            border-radius: 16px
-            font-size: 9px
+            border-radius: 9px
+            font-size: 10px
             font-weight: 700
             color: #fff
-            background: rgb(240, 20, 20)
-            box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.4)
+            background: linear-gradient(135deg, #ff6b6b, #ff5252)
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4)
         .price
           display: inline-block
           vertical-align: top
-          margin-top: 12px
-          line-height: 24px
-          padding-right: 12px
+          margin-top: 6px
+          line-height: 28px
+          padding-right: 16px
           box-sizing: border-box
-          border-right: 1px solid rgba(255, 255, 255, 0.1)
-          font-size: 16px
+          border-right: 1px solid #f0f0f0
+          font-size: 20px
           font-weight: 700
+          color: #999
+          transition: all 0.3s ease
           &.highlight
-            color: #fff
+            color: #ff6b6b
         .desc
           display: inline-block
           vertical-align: top
-          margin: 12px 0 0 12px
-          line-height: 24px
-          font-size: 10px
+          margin: 10px 0 0 12px
+          line-height: 20px
+          font-size: 11px
+          color: #999
       .content-right
-        flex: 0 0 105px
-        width: 105px
+        flex: 0 0 120px
+        width: 120px
         .pay
-          height: 48px
-          line-height: 48px
+          height: 52px
+          line-height: 52px
           text-align: center
-          font-size: 12px
-          font-weight: 700
+          font-size: 14px
+          font-weight: 600
+          border-radius: 26px 0 0 26px
+          margin: 0 8px 0 0
+          transition: all 0.3s ease
           &.not-enough
-            background: #2b333b
+            background: #e0e0e0
+            color: #999
           &.enough
-            background: #00b43c
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
             color: #fff
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3)
     .ball-container
       .ball
         position: fixed
         left: 32px
-        bottom: 22px
+        bottom: 26px
         z-index: 200
         transition: all 0.4s cubic-bezier(0.49, -0.29, 0.75, 0.41)
         .inner
-          width: 16px
-          height: 16px
+          width: 18px
+          height: 18px
           border-radius: 50%
-          background: rgb(0, 160, 220)
+          background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
+          box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4)
           transition: all 0.4s linear
     .shopcart-list
       position: absolute
@@ -344,50 +369,60 @@
       width: 100%
       transform: translate3d(0, -100%, 0)
       &.fold-enter-active, &.fold-leave-active
-        transition: all 0.5s
+        transition: all 0.3s ease
       &.fold-enter, &.fold-leave-active
         transform: translate3d(0, 0, 0)
       .list-header
-        height: 40px
-        line-height: 40px
-        padding: 0 18px
-        background: #f3f5f7
-        border-bottom: 1px solid rgba(7, 17, 27, 0.1)
+        height: 44px
+        line-height: 44px
+        padding: 0 20px
+        background: #fafafa
+        border-bottom: 1px solid #f0f0f0
+        border-radius: 12px 12px 0 0
         .title
           float: left
-          font-size: 14px
-          color: rgb(7, 17, 27)
+          font-size: 15px
+          font-weight: 600
+          color: #333
         .empty
           float: right
-          font-size: 12px
-          color: rgb(0, 160, 220)
+          font-size: 13px
+          color: #ff6b6b
+          cursor: pointer
+          transition: color 0.2s
+          &:hover
+            color: #ff5252
 
       .list-content
-        padding: 0 18px
-        max-height: 217px
+        padding: 0 20px
+        max-height: 280px
         overflow: hidden
         background: #fff
         .food
           position: relative
-          padding: 12px 0
+          padding: 16px 0
           box-sizing: border-box
-          border-1px(rgba(7, 17, 27, 0.1))
+          border-1px(rgba(7, 17, 27, 0.05))
+          display: flex
+          align-items: center
           .name
-            line-height: 24px
+            flex: 1
+            line-height: 20px
             font-size: 14px
-            color: rgb(7, 17, 27)
+            font-weight: 500
+            color: #333
           .price
             position: absolute
-            right: 90px
-            bottom: 12px
-            line-height: 24px
+            right: 100px
+            bottom: 16px
+            line-height: 20px
             font-size: 14px
-            font-weight: 700
-            color: rgb(240, 20, 20)
+            font-weight: 600
+            color: #ff6b6b
           .cartcontrol-wrapper
             position: absolute
             right: 0
-            bottom: 6px
+            bottom: 10px
 
   .list-mask
     position: fixed
@@ -396,11 +431,11 @@
     width: 100%
     height: 100%
     z-index: 40
-    backdrop-filter: blur(10px)
+    backdrop-filter: blur(4px)
     opacity: 1
-    background: rgba(7, 17, 27, 0.6)
+    background: rgba(7, 17, 27, 0.5)
     &.fade-enter-active, &.fade-leave-active
-      transition: all 0.5s
+      transition: all 0.3s ease
     &.fade-enter, &.fade-leave-active
       opacity: 0
       background: rgba(7, 17, 27, 0)

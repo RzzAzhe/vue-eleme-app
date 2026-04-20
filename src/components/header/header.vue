@@ -104,16 +104,18 @@
     position: relative
     overflow: hidden
     color: #fff
-    background: rgba(7, 17, 27, 0.5)
+    background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
+    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.2)
     .content-wrapper
       position: relative
-      padding: 24px 12px 18px 24px
+      padding: 24px 16px 18px 24px
       font-size: 0
       .avatar
         display: inline-block
         vertical-align: top
         img
-          border-radius: 2px
+          border-radius: 8px
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15)
       .content
         display: inline-block
         margin-left: 16px
@@ -137,6 +139,7 @@
           margin-bottom: 10px
           line-height: 12px
           font-size: 12px
+          opacity: 0.9
         .support
           .icon
             display: inline-block
@@ -159,38 +162,51 @@
           .text
             line-height: 12px
             font-size: 10px
+            opacity: 0.9
 
       .support-count
         position: absolute
         right: 12px
         bottom: 14px
-        padding: 0 8px
-        height: 24px
-        line-height: 24px
+        padding: 0 12px
+        height: 28px
+        line-height: 28px
         border-radius: 14px
-        background: rgba(0, 0, 0, 0.2)
+        background: rgba(255, 255, 255, 0.25)
         text-align: center
+        backdrop-filter: blur(10px)
+        cursor: pointer
+        transition: background 0.2s, transform 0.2s
+        &:hover
+          background: rgba(255, 255, 255, 0.35)
+          transform: scale(1.02)
         .count
           vertical-align: top
-          font-size: 10px
+          font-size: 11px
+          font-weight: 500
         .icon-keyboard_arrow_right
           margin-left: 2px
-          line-height: 24px
-          font-size: 10px
+          line-height: 28px
+          font-size: 12px
 
     .bulletin-wrapper
       position: relative
-      height: 28px
-      line-height: 28px
-      padding: 0 22px 0 12px
+      height: 32px
+      line-height: 32px
+      padding: 0 28px 0 16px
       white-space: nowrap
       overflow: hidden
       text-overflow: ellipsis
-      background: rgba(7, 17, 27, 0.2)
+      background: rgba(255, 255, 255, 0.1)
+      backdrop-filter: blur(10px)
+      cursor: pointer
+      transition: background 0.2s
+      &:hover
+        background: rgba(255, 255, 255, 0.15)
       .bulletin-title
         display: inline-block
         vertical-align: top
-        margin-top: 8px
+        margin-top: 10px
         width: 22px
         height: 12px
         bg-image('bulletin')
@@ -198,13 +214,14 @@
         background-repeat: no-repeat
       .bulletin-text
         vertical-align: top
-        margin: 0 4px
-        font-size: 10px
+        margin: 0 6px
+        font-size: 11px
+        opacity: 0.95
       .icon-keyboard_arrow_right
         position: absolute
-        font-size: 10px
+        font-size: 12px
         right: 12px
-        top: 8px
+        top: 10px
 
     .background
       position: absolute
@@ -213,7 +230,8 @@
       width: 100%
       height: 100%
       z-index: -1
-      filter: blur(10px)
+      filter: blur(20px)
+      opacity: 0.3
     .detail
       position: fixed
       z-index: 100
@@ -224,9 +242,9 @@
       overflow: auto
       backdrop-filter: blur(10px)
       opacity: 1
-      background: rgba(7, 17, 27, 0.8)
+      background: rgba(7, 17, 27, 0.85)
       &.fade-enter-active, &.fade-leave-active
-        transition: all 0.5s
+        transition: all 0.3s ease
       &.fade-enter, &.fade-leave-active
         opacity: 0
         background: rgba(7, 17, 27, 0)
@@ -235,45 +253,52 @@
         min-height: 100%
         .detail-main
           margin-top: 64px
-          padding-bottom: 64px
+          padding-bottom: 80px
+          padding-left: 20px
+          padding-right: 20px
           .name
-            line-height: 16px
+            line-height: 20px
             text-align: center
-            font-size: 16px
+            font-size: 18px
             font-weight: 700
           .star-wrapper
-            margin-top: 18px
-            padding: 2px 0
+            margin-top: 16px
+            padding: 4px 0
             text-align: center
           .title
             display: flex
-            width: 80%
-            margin: 28px auto 24px auto
+            width: 90%
+            margin: 32px auto 20px auto
             .line
               flex: 1
               position: relative
               top: -6px
-              border-bottom: 1px solid rgba(255, 255, 255, 0.2)
+              border-bottom: 1px solid rgba(255, 255, 255, 0.15)
             .text
-              padding: 0 12px
-              font-weight: 700
+              padding: 0 16px
+              font-weight: 600
               font-size: 14px
 
           .supports
-            width: 80%
+            width: 90%
             margin: 0 auto
+            background: rgba(255, 255, 255, 0.05)
+            border-radius: 12px
+            padding: 8px 0
             .support-item
-              padding: 0 12px
-              margin-bottom: 12px
+              padding: 12px 16px
+              margin-bottom: 0
               font-size: 0
+              border-bottom: 1px solid rgba(255, 255, 255, 0.05)
               &:last-child
                 margin-bottom: 0
+                border-bottom: none
               .icon
                 display: inline-block
                 width: 16px
                 height: 16px
                 vertical-align: top
-                margin-right: 6px
+                margin-right: 10px
                 background-size: 16px 16px
                 background-repeat: no-repeat
                 &.decrease
@@ -288,19 +313,34 @@
                   bg-image('special_2')
               .text
                 line-height: 16px
-                font-size: 12px
+                font-size: 13px
+                opacity: 0.9
           .bulletin
-            width: 80%
+            width: 90%
             margin: 0 auto
+            background: rgba(255, 255, 255, 0.05)
+            border-radius: 12px
+            padding: 16px
             .content
-              padding: 0 12px
-              line-height: 24px
-              font-size: 12px
+              padding: 0
+              line-height: 1.8
+              font-size: 13px
+              opacity: 0.9
       .detail-close
         position: relative
-        width: 32px
-        height: 32px
-        margin: -64px auto 0 auto
+        width: 40px
+        height: 40px
+        margin: -40px auto 0 auto
         clear: both
-        font-size: 32px
+        font-size: 36px
+        display: flex
+        align-items: center
+        justify-content: center
+        background: rgba(255, 255, 255, 0.1)
+        border-radius: 50%
+        cursor: pointer
+        transition: background 0.2s, transform 0.2s
+        &:hover
+          background: rgba(255, 255, 255, 0.2)
+          transform: rotate(90deg)
 </style>
