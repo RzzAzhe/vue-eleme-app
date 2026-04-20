@@ -187,7 +187,7 @@
           return;
         }
         this.$router.push({
-          path: '/payment',
+          name: 'payment',
           params: {
             selectFoods: this.selectFoods,
             deliveryPrice: this.deliveryPrice,
