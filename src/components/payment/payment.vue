@@ -9,17 +9,26 @@
     </div>
 
     <div class="payment-content">
-      <div class="section address-section">
+      <div class="section address-section" @click="showAddressModal = true">
         <div class="section-header">
           <i class="icon-location"></i>
           <span class="section-title">配送地址</span>
         </div>
-        <div class="address-info">
+        <div class="address-info" v-if="selectedAddress">
           <div class="receiver">
-            <span class="name">张三</span>
-            <span class="phone">138****8888</span>
+            <span class="name">{{selectedAddress.name}}</span>
+            <span class="phone">{{selectedAddress.phone}}</span>
           </div>
-          <div class="detail">北京市朝阳区建国路88号SOHO现代城A座1001室</div>
+          <div class="detail">{{selectedAddress.detail}}</div>
+        </div>
+        <div class="address-info" v-else>
+          <div class="no-address">
+            <span class="placeholder-text">请选择配送地址</span>
+          </div>
+        </div>
+        <div class="add-address-btn" @click.stop="openAddAddress">
+          <i class="icon-add"></i>
+          <span>添加地址</span>
         </div>
         <i class="icon-keyboard_arrow_right arrow"></i>
       </div>
@@ -45,6 +54,27 @@
             <div class="goods-total">
               ￥{{(food.price * food.count).toFixed(1)}}
             </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section summary-section">
+        <div class="section-header">
+          <i class="icon-credit_card"></i>
+          <span class="section-title">订单金额</span>
+        </div>
+        <div class="summary-list">
+          <div class="summary-item">
+            <span class="label">商品金额</span>
+            <span class="value">￥{{goodsTotal}}</span>
+          </div>
+          <div class="summary-item">
+            <span class="label">配送费</span>
+            <span class="value">￥{{deliveryPrice}}</span>
+          </div>
+          <div class="summary-item total">
+            <span class="label">合计</span>
+            <span class="value">￥{{totalPrice}}</span>
           </div>
         </div>
       </div>
@@ -119,17 +149,6 @@
           <span class="char-count">{{remark.length}}/50</span>
         </div>
       </div>
-
-      <div class="section coupon-section">
-        <div class="section-header">
-          <i class="icon-coupon"></i>
-          <span class="section-title">优惠券</span>
-        </div>
-        <div class="coupon-info">
-          <span class="coupon-text">有3张优惠券可用</span>
-          <i class="icon-keyboard_arrow_right"></i>
-        </div>
-      </div>
     </div>
 
     <div class="payment-footer">
@@ -181,6 +200,104 @@
         </div>
       </div>
     </transition>
+
+    <transition name="slide-up">
+      <div class="address-mask" v-show="showAddressModal" @click="showAddressModal = false">
+        <div class="address-modal" @click.stop>
+          <div class="modal-header">
+            <span class="modal-title">选择配送地址</span>
+            <span class="modal-close" @click="showAddressModal = false">×</span>
+          </div>
+          <div class="modal-content">
+            <div class="address-list">
+              <div class="address-item" 
+                   v-for="(address, index) in addressList" 
+                   :key="index"
+                   :class="{'active': selectedAddressIndex === index}"
+                   @click="selectAddress(index)">
+                <div class="address-radio">
+                  <div class="radio-inner" v-if="selectedAddressIndex === index"></div>
+                </div>
+                <div class="address-info">
+                  <div class="receiver">
+                    <span class="name">{{address.name}}</span>
+                    <span class="phone">{{address.phone}}</span>
+                    <span class="tag" v-if="address.tag">{{address.tag}}</span>
+                  </div>
+                  <div class="detail">{{address.detail}}</div>
+                </div>
+                <div class="address-actions">
+                  <span class="edit-btn" @click.stop="editAddress(index)">编辑</span>
+                  <span class="delete-btn" @click.stop="deleteAddress(index)">删除</span>
+                </div>
+              </div>
+              <div class="no-address-tip" v-if="addressList.length === 0">
+                <i class="icon-location"></i>
+                <p>暂无配送地址</p>
+                <p class="sub-tip">点击下方按钮添加新地址</p>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="add-new-btn" @click="openAddAddress">
+              <i class="icon-add"></i>
+              添加新地址
+            </button>
+            <button class="confirm-btn" @click="confirmSelectAddress">确认选择</button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <transition name="slide-up">
+      <div class="add-address-mask" v-show="showAddAddressModal" @click="closeAddAddress">
+        <div class="add-address-modal" @click.stop>
+          <div class="modal-header">
+            <span class="back-btn" @click="closeAddAddress">
+              <i class="icon-arrow_lift"></i>
+            </span>
+            <span class="modal-title">{{isEditMode ? '编辑地址' : '新增地址'}}</span>
+            <span class="placeholder"></span>
+          </div>
+          <div class="modal-content">
+            <div class="form-item">
+              <label class="form-label">收货人</label>
+              <input type="text" class="form-input" v-model="newAddress.name" placeholder="请输入收货人姓名">
+            </div>
+            <div class="form-item">
+              <label class="form-label">手机号码</label>
+              <input type="tel" class="form-input" v-model="newAddress.phone" placeholder="请输入手机号码">
+            </div>
+            <div class="form-item">
+              <label class="form-label">所在地区</label>
+              <input type="text" class="form-input" v-model="newAddress.region" placeholder="请输入省市区">
+            </div>
+            <div class="form-item">
+              <label class="form-label">详细地址</label>
+              <textarea class="form-textarea" v-model="newAddress.detail" placeholder="请输入详细地址，如小区名称、门牌号等"></textarea>
+            </div>
+            <div class="form-item">
+              <label class="form-label">标签</label>
+              <div class="tag-list">
+                <span class="tag-item" 
+                      :class="{'active': newAddress.tag === '家'}"
+                      @click="selectTag('家')">家</span>
+                <span class="tag-item" 
+                      :class="{'active': newAddress.tag === '公司'}"
+                      @click="selectTag('公司')">公司</span>
+                <span class="tag-item" 
+                      :class="{'active': newAddress.tag === '学校'}"
+                      @click="selectTag('学校')">学校</span>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="cancel-btn" @click="closeAddAddress">取消</button>
+            <button class="save-btn" @click="saveAddress">保存</button>
+          </div>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -194,16 +311,56 @@
         paying: false,
         paySuccess: false,
         deliveryPrice: 0,
-        minPrice: 0
+        minPrice: 0,
+        showAddressModal: false,
+        showAddAddressModal: false,
+        isEditMode: false,
+        editIndex: -1,
+        addressList: [
+          {
+            name: '张三',
+            phone: '138****8888',
+            region: '北京市朝阳区',
+            detail: '北京市朝阳区建国路88号SOHO现代城A座1001室',
+            tag: '公司'
+          },
+          {
+            name: '李四',
+            phone: '139****9999',
+            region: '北京市海淀区',
+            detail: '北京市海淀区中关村大街1号海龙大厦15层',
+            tag: '家'
+          }
+        ],
+        selectedAddressIndex: 0,
+        tempSelectedIndex: 0,
+        newAddress: {
+          name: '',
+          phone: '',
+          region: '',
+          detail: '',
+          tag: ''
+        }
       };
     },
     computed: {
-      totalPrice() {
+      goodsTotal() {
         let total = 0;
         this.selectFoods.forEach((food) => {
           total += food.price * food.count;
         });
         return total.toFixed(1);
+      },
+      totalPrice() {
+        let goodsTotal = parseFloat(this.goodsTotal);
+        let total = goodsTotal + this.deliveryPrice;
+        return total.toFixed(1);
+      },
+      selectedAddress() {
+        if (this.addressList.length > 0 && this.selectedAddressIndex >= 0) {
+          return this.addressList[this.selectedAddressIndex];
+        }
+        return null;
       }
     },
     created() {
@@ -212,8 +369,24 @@
         this.deliveryPrice = this.$route.params.deliveryPrice || 0;
         this.minPrice = this.$route.params.minPrice || 0;
       }
+      this.loadAddressList();
     },
     methods: {
+      loadAddressList() {
+        const savedAddresses = window.localStorage.getItem('addressList');
+        if (savedAddresses) {
+          this.addressList = JSON.parse(savedAddresses);
+        }
+        const savedIndex = window.localStorage.getItem('selectedAddressIndex');
+        if (savedIndex !== null && this.addressList.length > parseInt(savedIndex)) {
+          this.selectedAddressIndex = parseInt(savedIndex);
+          this.tempSelectedIndex = parseInt(savedIndex);
+        }
+      },
+      saveAddressList() {
+        window.localStorage.setItem('addressList', JSON.stringify(this.addressList));
+        window.localStorage.setItem('selectedAddressIndex', this.selectedAddressIndex.toString());
+      },
       goBack() {
         this.$router.go(-1);
       },
@@ -223,6 +396,10 @@
       confirmPay() {
         if (this.selectFoods.length === 0) {
           window.alert('请选择商品');
+          return;
+        }
+        if (!this.selectedAddress) {
+          window.alert('请选择配送地址');
           return;
         }
         this.paying = true;
@@ -245,6 +422,106 @@
       backHome() {
         this.paySuccess = false;
         this.$router.push('/');
+      },
+      openAddAddress() {
+        this.isEditMode = false;
+        this.editIndex = -1;
+        this.newAddress = {
+          name: '',
+          phone: '',
+          region: '',
+          detail: '',
+          tag: ''
+        };
+        this.showAddressModal = false;
+        this.showAddAddressModal = true;
+      },
+      editAddress(index) {
+        this.isEditMode = true;
+        this.editIndex = index;
+        const address = this.addressList[index];
+        this.newAddress = {
+          name: address.name,
+          phone: address.phone,
+          region: address.region || '',
+          detail: address.detail,
+          tag: address.tag || ''
+        };
+        this.showAddressModal = false;
+        this.showAddAddressModal = true;
+      },
+      deleteAddress(index) {
+        if (window.confirm('确定要删除这个地址吗？')) {
+          this.addressList.splice(index, 1);
+          if (this.selectedAddressIndex >= this.addressList.length) {
+            this.selectedAddressIndex = this.addressList.length - 1;
+          }
+          if (this.tempSelectedIndex >= this.addressList.length) {
+            this.tempSelectedIndex = this.addressList.length - 1;
+          }
+          this.saveAddressList();
+        }
+      },
+      closeAddAddress() {
+        this.showAddAddressModal = false;
+        this.newAddress = {
+          name: '',
+          phone: '',
+          region: '',
+          detail: '',
+          tag: ''
+        };
+      },
+      selectTag(tag) {
+        this.newAddress.tag = this.newAddress.tag === tag ? '' : tag;
+      },
+      saveAddress() {
+        if (!this.newAddress.name.trim()) {
+          window.alert('请输入收货人姓名');
+          return;
+        }
+        if (!this.newAddress.phone.trim()) {
+          window.alert('请输入手机号码');
+          return;
+        }
+        if (!this.newAddress.detail.trim()) {
+          window.alert('请输入详细地址');
+          return;
+        }
+
+        const addressData = {
+          name: this.newAddress.name.trim(),
+          phone: this.newAddress.phone.trim(),
+          region: this.newAddress.region.trim(),
+          detail: (this.newAddress.region ? this.newAddress.region + ' ' : '') + this.newAddress.detail.trim(),
+          tag: this.newAddress.tag
+        };
+
+        if (this.isEditMode && this.editIndex >= 0) {
+          this.addressList.splice(this.editIndex, 1, addressData);
+        } else {
+          this.addressList.push(addressData);
+          if (this.addressList.length === 1) {
+            this.selectedAddressIndex = 0;
+            this.tempSelectedIndex = 0;
+          }
+        }
+
+        this.saveAddressList();
+        this.closeAddAddress();
+        this.showAddressModal = true;
+      },
+      selectAddress(index) {
+        this.tempSelectedIndex = index;
+      },
+      confirmSelectAddress() {
+        if (this.addressList.length === 0) {
+          window.alert('请先添加配送地址');
+          return;
+        }
+        this.selectedAddressIndex = this.tempSelectedIndex;
+        this.saveAddressList();
+        this.showAddressModal = false;
       }
     }
   };
@@ -272,6 +549,7 @@
       color: #fff
       padding: 0 12px
       box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3)
+      z-index: 100
 
       .back-btn
         width: 32px
@@ -297,7 +575,7 @@
     .payment-content
       flex: 1
       overflow-y: auto
-      padding-bottom: 70px
+      padding-bottom: 80px
 
       .section
         background: #fff
@@ -324,9 +602,17 @@
             color: #333
 
     .address-section
+      cursor: pointer
+      position: relative
+
       .address-info
         padding: 14px 16px
-        position: relative
+        padding-right: 80px
+
+        .no-address
+          .placeholder-text
+            font-size: 14px
+            color: #999
 
         .receiver
           margin-bottom: 8px
@@ -341,10 +627,45 @@
             font-size: 14px
             color: #666
 
+          .tag
+            display: inline-block
+            padding: 2px 6px
+            margin-left: 8px
+            font-size: 11px
+            color: #ff6b6b
+            background: rgba(255, 107, 107, 0.1)
+            border-radius: 4px
+
         .detail
           font-size: 13px
           color: #666
           line-height: 1.5
+
+      .add-address-btn
+        position: absolute
+        right: 36px
+        top: 50%
+        transform: translateY(-50%)
+        display: flex
+        align-items: center
+        padding: 6px 12px
+        background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
+        border-radius: 16px
+        color: #fff
+        font-size: 12px
+        font-weight: 500
+        cursor: pointer
+        transition: transform 0.2s, box-shadow 0.2s
+        box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3)
+
+        &:hover
+          transform: translateY(-50%) scale(1.05)
+          box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4)
+
+        i
+          margin-right: 4px
+          font-size: 14px
+          color: #fff
 
       .arrow
         position: absolute
@@ -417,6 +738,40 @@
             font-weight: 600
             color: #333
             margin-left: 12px
+
+    .summary-section
+      .summary-list
+        padding: 10px 16px
+
+        .summary-item
+          display: flex
+          justify-content: space-between
+          align-items: center
+          padding: 8px 0
+
+          .label
+            font-size: 14px
+            color: #666
+
+          .value
+            font-size: 14px
+            color: #333
+            font-weight: 500
+
+          &.total
+            padding-top: 12px
+            margin-top: 4px
+            border-top: 1px dashed #f0f0f0
+
+            .label
+              font-size: 15px
+              font-weight: 600
+              color: #333
+
+            .value
+              font-size: 18px
+              font-weight: 700
+              color: #ff6b6b
 
     .pay-section
       .pay-methods
@@ -530,22 +885,6 @@
           bottom: 18px
           font-size: 11px
           color: #bbb
-
-    .coupon-section
-      .coupon-info
-        display: flex
-        align-items: center
-        justify-content: space-between
-        padding: 14px 16px
-        cursor: pointer
-
-        .coupon-text
-          font-size: 14px
-          color: #ff6b6b
-
-        i
-          font-size: 14px
-          color: #ccc
 
     .payment-footer
       position: fixed
@@ -798,4 +1137,392 @@
 
           &:hover
             background: linear-gradient(135deg, #ff5252, #ff7777)
+
+  .address-mask
+    position: fixed
+    top: 0
+    left: 0
+    right: 0
+    bottom: 0
+    background: rgba(0, 0, 0, 0.5)
+    display: flex
+    align-items: flex-end
+    justify-content: center
+    z-index: 200
+    backdrop-filter: blur(2px)
+
+    &.fade-enter-active, &.fade-leave-active
+      transition: opacity 0.3s
+
+    &.fade-enter, &.fade-leave-active
+      opacity: 0
+
+    .address-modal
+      width: 100%
+      max-height: 70%
+      background: #fff
+      border-radius: 16px 16px 0 0
+      overflow: hidden
+      display: flex
+      flex-direction: column
+
+      .modal-header
+        display: flex
+        align-items: center
+        justify-content: space-between
+        padding: 16px 20px
+        border-bottom: 1px solid #f0f0f0
+        background: #fafafa
+
+        .modal-title
+          font-size: 16px
+          font-weight: 600
+          color: #333
+
+        .modal-close
+          font-size: 24px
+          color: #999
+          cursor: pointer
+          line-height: 1
+
+          &:hover
+            color: #666
+
+      .modal-content
+        flex: 1
+        overflow-y: auto
+        padding: 10px 0
+
+        .address-list
+          .address-item
+            display: flex
+            align-items: flex-start
+            padding: 14px 16px
+            border-bottom: 1px solid #f5f5f5
+            cursor: pointer
+            transition: background 0.2s
+
+            &:hover
+              background: #fafafa
+
+            &.active
+              background: linear-gradient(90deg, rgba(255, 107, 107, 0.05), transparent)
+
+            .address-radio
+              width: 18px
+              height: 18px
+              border-radius: 50%
+              border: 2px solid #d9d9d9
+              display: flex
+              align-items: center
+              justify-content: center
+              flex-shrink: 0
+              margin-top: 4px
+              margin-right: 12px
+
+              .radio-inner
+                width: 8px
+                height: 8px
+                border-radius: 50%
+                background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
+
+            &.active
+              .address-radio
+                border-color: #ff6b6b
+
+            .address-info
+              flex: 1
+              min-width: 0
+
+              .receiver
+                margin-bottom: 6px
+
+                .name
+                  font-size: 14px
+                  font-weight: 600
+                  color: #333
+                  margin-right: 10px
+
+                .phone
+                  font-size: 13px
+                  color: #666
+
+                .tag
+                  display: inline-block
+                  padding: 1px 5px
+                  margin-left: 8px
+                  font-size: 11px
+                  color: #ff6b6b
+                  background: rgba(255, 107, 107, 0.1)
+                  border-radius: 3px
+
+              .detail
+                font-size: 12px
+                color: #666
+                line-height: 1.5
+                word-break: break-all
+
+            .address-actions
+              display: flex
+              flex-shrink: 0
+              margin-left: 10px
+
+              .edit-btn, .delete-btn
+                font-size: 12px
+                color: #666
+                padding: 4px 8px
+                cursor: pointer
+                transition: color 0.2s
+
+                &:hover
+                  color: #ff6b6b
+
+                &:first-child
+                  border-right: 1px solid #e8e8e8
+
+          .no-address-tip
+            text-align: center
+            padding: 40px 20px
+
+            i
+              font-size: 48px
+              color: #ddd
+              margin-bottom: 12px
+
+            p
+              font-size: 14px
+              color: #999
+              margin-bottom: 4px
+
+              &.sub-tip
+                font-size: 12px
+                color: #bbb
+
+      .modal-footer
+        display: flex
+        padding: 12px 16px
+        border-top: 1px solid #f0f0f0
+        background: #fff
+        gap: 12px
+
+        .add-new-btn
+          flex: 1
+          height: 44px
+          border: 1px solid #ff6b6b
+          border-radius: 22px
+          font-size: 14px
+          color: #ff6b6b
+          background: #fff
+          cursor: pointer
+          display: flex
+          align-items: center
+          justify-content: center
+          transition: all 0.2s
+
+          i
+            margin-right: 4px
+            font-size: 16px
+
+          &:hover
+            background: rgba(255, 107, 107, 0.05)
+
+        .confirm-btn
+          flex: 1
+          height: 44px
+          border: none
+          border-radius: 22px
+          font-size: 14px
+          font-weight: 500
+          color: #fff
+          background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
+          cursor: pointer
+          transition: all 0.2s
+
+          &:hover
+            background: linear-gradient(135deg, #ff5252, #ff7777)
+
+  .add-address-mask
+    position: fixed
+    top: 0
+    left: 0
+    right: 0
+    bottom: 0
+    background: rgba(0, 0, 0, 0.5)
+    display: flex
+    align-items: flex-end
+    justify-content: center
+    z-index: 200
+    backdrop-filter: blur(2px)
+
+    &.fade-enter-active, &.fade-leave-active
+      transition: opacity 0.3s
+
+    &.fade-enter, &.fade-leave-active
+      opacity: 0
+
+    .add-address-modal
+      width: 100%
+      max-height: 90%
+      background: #fff
+      border-radius: 16px 16px 0 0
+      overflow: hidden
+      display: flex
+      flex-direction: column
+
+      .modal-header
+        display: flex
+        align-items: center
+        justify-content: space-between
+        padding: 12px 16px
+        border-bottom: 1px solid #f0f0f0
+        background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
+
+        .back-btn
+          width: 32px
+          height: 32px
+          display: flex
+          align-items: center
+          justify-content: center
+          border-radius: 50%
+          background: rgba(255, 255, 255, 0.2)
+          cursor: pointer
+
+          &:hover
+            background: rgba(255, 255, 255, 0.3)
+
+          i
+            color: #fff
+            font-size: 14px
+
+        .modal-title
+          font-size: 16px
+          font-weight: 600
+          color: #fff
+
+        .placeholder
+          width: 32px
+
+      .modal-content
+        flex: 1
+        overflow-y: auto
+        padding: 10px 0
+
+        .form-item
+          padding: 14px 16px
+          border-bottom: 1px solid #f5f5f5
+
+          .form-label
+            display: block
+            font-size: 14px
+            font-weight: 500
+            color: #333
+            margin-bottom: 8px
+
+          .form-input
+            width: 100%
+            height: 40px
+            padding: 0 12px
+            border: 1px solid #e8e8e8
+            border-radius: 8px
+            font-size: 14px
+            color: #333
+            outline: none
+            background: #fafafa
+            transition: border-color 0.2s
+
+            &:focus
+              border-color: #ff6b6b
+              background: #fff
+
+            &::placeholder
+              color: #bbb
+
+          .form-textarea
+            width: 100%
+            min-height: 80px
+            padding: 10px 12px
+            border: 1px solid #e8e8e8
+            border-radius: 8px
+            font-size: 14px
+            color: #333
+            resize: none
+            outline: none
+            background: #fafafa
+            transition: border-color 0.2s
+
+            &:focus
+              border-color: #ff6b6b
+              background: #fff
+
+            &::placeholder
+              color: #bbb
+
+          .tag-list
+            display: flex
+            gap: 10px
+
+            .tag-item
+              padding: 6px 20px
+              border: 1px solid #e8e8e8
+              border-radius: 16px
+              font-size: 13px
+              color: #666
+              cursor: pointer
+              transition: all 0.2s
+
+              &:hover
+                border-color: #ff6b6b
+                color: #ff6b6b
+
+              &.active
+                border-color: #ff6b6b
+                color: #fff
+                background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
+
+      .modal-footer
+        display: flex
+        padding: 12px 16px
+        border-top: 1px solid #f0f0f0
+        background: #fff
+        gap: 12px
+
+        .cancel-btn
+          flex: 1
+          height: 44px
+          border: 1px solid #d9d9d9
+          border-radius: 22px
+          font-size: 14px
+          color: #666
+          background: #fafafa
+          cursor: pointer
+          transition: all 0.2s
+
+          &:hover
+            background: #f5f5f5
+
+        .save-btn
+          flex: 1
+          height: 44px
+          border: none
+          border-radius: 22px
+          font-size: 14px
+          font-weight: 500
+          color: #fff
+          background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
+          cursor: pointer
+          transition: all 0.2s
+
+          &:hover
+            background: linear-gradient(135deg, #ff5252, #ff7777)
+
+  .slide-up-enter-active, .slide-up-leave-active
+    transition: transform 0.3s ease
+
+  .slide-up-enter, .slide-up-leave-active
+    .address-modal, .add-address-modal
+      transform: translateY(100%)
+
+  .slide-up-enter-to, .slide-up-leave
+    .address-modal, .add-address-modal
+      transform: translateY(0)
 </style>

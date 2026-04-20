@@ -26,6 +26,7 @@ const routes = [{
   component: seller
 }, {
   path: '/payment',
+  name: 'payment',
   component: payment
 }];
 
