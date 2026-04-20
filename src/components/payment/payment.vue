@@ -235,7 +235,7 @@
               <div class="coupon-item" 
                    v-for="(coupon, index) in availableCoupons" 
                    :key="index"
-                   :class="{'active': selectedCouponIndex === index, 'disabled': !coupon.available}"
+                   :class="{'active': tempCouponIndex === index, 'disabled': !coupon.available}"
                    @click="selectCoupon(index, coupon)">
                 <div class="coupon-left">
                   <div class="coupon-amount">
@@ -254,7 +254,7 @@
                 </div>
                 <div class="coupon-right">
                   <div class="coupon-radio" v-if="coupon.available">
-                    <div class="radio-inner" v-if="selectedCouponIndex === index"></div>
+                    <div class="radio-inner" v-if="tempCouponIndex === index"></div>
                   </div>
                   <div class="coupon-status" v-else>
                     不可用
