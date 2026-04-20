@@ -9,7 +9,7 @@
     </div>
 
     <div class="payment-content">
-      <div class="section address-section" @click="showAddressModal = true">
+      <div class="section address-section" @click="openAddressModal">
         <div class="section-header">
           <i class="icon-location"></i>
           <span class="section-title">配送地址</span>
@@ -58,6 +58,24 @@
         </div>
       </div>
 
+      <div class="section coupon-section">
+        <div class="section-header" @click="openCouponModal">
+          <i class="icon-local_offer"></i>
+          <span class="section-title">优惠券</span>
+          <span class="coupon-info" v-if="selectedCoupon">
+            <span class="coupon-name">{{selectedCoupon.description}}</span>
+            <span class="coupon-discount">-￥{{selectedCoupon.discount}}</span>
+          </span>
+          <span class="coupon-info" v-else-if="availableCoupons.length > 0">
+            <span class="coupon-available">{{availableCoupons.length}}张可用</span>
+          </span>
+          <span class="coupon-info" v-else>
+            <span class="coupon-none">暂无可用</span>
+          </span>
+          <i class="icon-keyboard_arrow_right arrow"></i>
+        </div>
+      </div>
+
       <div class="section summary-section">
         <div class="section-header">
           <i class="icon-credit_card"></i>
@@ -71,6 +89,10 @@
           <div class="summary-item">
             <span class="label">配送费</span>
             <span class="value">￥{{deliveryPrice}}</span>
+          </div>
+          <div class="summary-item discount-item" v-if="discountAmount > 0">
+            <span class="label">优惠</span>
+            <span class="value discount">-￥{{discountAmount}}</span>
           </div>
           <div class="summary-item total">
             <span class="label">合计</span>
@@ -202,6 +224,58 @@
     </transition>
 
     <transition name="slide-up">
+      <div class="coupon-mask" v-show="showCouponModal" @click="showCouponModal = false">
+        <div class="coupon-modal" @click.stop>
+          <div class="modal-header">
+            <span class="modal-title">选择优惠券</span>
+            <span class="modal-close" @click="showCouponModal = false">×</span>
+          </div>
+          <div class="modal-content">
+            <div class="coupon-list">
+              <div class="coupon-item" 
+                   v-for="(coupon, index) in availableCoupons" 
+                   :key="index"
+                   :class="{'active': selectedCouponIndex === index, 'disabled': !coupon.available}"
+                   @click="selectCoupon(index, coupon)">
+                <div class="coupon-left">
+                  <div class="coupon-amount">
+                    <span class="symbol">￥</span>
+                    <span class="value">{{coupon.discount}}</span>
+                  </div>
+                  <div class="coupon-condition" v-if="coupon.condition">
+                    {{coupon.condition}}
+                  </div>
+                </div>
+                <div class="coupon-middle">
+                  <div class="coupon-name">{{coupon.description}}</div>
+                  <div class="coupon-tip" v-if="!coupon.available">
+                    {{coupon.tip}}
+                  </div>
+                </div>
+                <div class="coupon-right">
+                  <div class="coupon-radio" v-if="coupon.available">
+                    <div class="radio-inner" v-if="selectedCouponIndex === index"></div>
+                  </div>
+                  <div class="coupon-status" v-else>
+                    不可用
+                  </div>
+                </div>
+              </div>
+              <div class="no-coupon-tip" v-if="availableCoupons.length === 0">
+                <i class="icon-local_offer"></i>
+                <p>暂无可用优惠券</p>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="not-use-btn" @click="notUseCoupon">不使用优惠券</button>
+            <button class="confirm-btn" @click="confirmSelectCoupon">确认使用</button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <transition name="slide-up">
       <div class="address-mask" v-show="showAddressModal" @click="showAddressModal = false">
         <div class="address-modal" @click.stop>
           <div class="modal-header">
@@ -213,10 +287,10 @@
               <div class="address-item" 
                    v-for="(address, index) in addressList" 
                    :key="index"
-                   :class="{'active': selectedAddressIndex === index}"
+                   :class="{'active': tempSelectedIndex === index}"
                    @click="selectAddress(index)">
                 <div class="address-radio">
-                  <div class="radio-inner" v-if="selectedAddressIndex === index"></div>
+                  <div class="radio-inner" v-if="tempSelectedIndex === index"></div>
                 </div>
                 <div class="address-info">
                   <div class="receiver">
@@ -312,8 +386,10 @@
         paySuccess: false,
         deliveryPrice: 0,
         minPrice: 0,
+        seller: {},
         showAddressModal: false,
         showAddAddressModal: false,
+        showCouponModal: false,
         isEditMode: false,
         editIndex: -1,
         addressList: [
@@ -340,7 +416,11 @@
           region: '',
           detail: '',
           tag: ''
-        }
+        },
+        coupons: [],
+        selectedCouponIndex: -1,
+        tempCouponIndex: -1,
+        selectedCoupon: null
       };
     },
     computed: {
@@ -351,16 +431,32 @@
         });
         return total.toFixed(1);
       },
+      discountAmount() {
+        if (this.selectedCoupon && this.selectedCoupon.discount) {
+          return this.selectedCoupon.discount;
+        }
+        return 0;
+      },
       totalPrice() {
         let goodsTotal = parseFloat(this.goodsTotal);
-        let total = goodsTotal + this.deliveryPrice;
-        return total.toFixed(1);
+        let total = goodsTotal + this.deliveryPrice - this.discountAmount;
+        return Math.max(0, total).toFixed(1);
       },
       selectedAddress() {
         if (this.addressList.length > 0 && this.selectedAddressIndex >= 0) {
           return this.addressList[this.selectedAddressIndex];
         }
         return null;
+      },
+      availableCoupons() {
+        return this.coupons.map((coupon, index) => {
+          const isAvailable = this.checkCouponAvailable(coupon);
+          return {
+            ...coupon,
+            available: isAvailable,
+            tip: isAvailable ? '' : this.getCouponTip(coupon)
+          };
+        });
       }
     },
     created() {
@@ -368,10 +464,111 @@
         this.selectFoods = this.$route.params.selectFoods || [];
         this.deliveryPrice = this.$route.params.deliveryPrice || 0;
         this.minPrice = this.$route.params.minPrice || 0;
+        this.seller = this.$route.params.seller || {};
+        this.initCoupons();
       }
       this.loadAddressList();
     },
     methods: {
+      initCoupons() {
+        const supports = this.seller.supports || [];
+        this.coupons = [];
+        
+        supports.forEach((support, index) => {
+          const coupon = this.parseCoupon(support, index);
+          if (coupon) {
+            this.coupons.push(coupon);
+          }
+        });
+      },
+      parseCoupon(support, index) {
+        const description = support.description;
+        const type = support.type;
+        
+        if (type === 0 && description.includes('满') && description.includes('减')) {
+          const match = description.match(/满(\d+)减(\d+)/);
+          if (match) {
+            return {
+              id: index,
+              type: type,
+              description: description,
+              condition: `满${match[1]}元可用`,
+              minAmount: parseInt(match[1]),
+              discount: parseInt(match[2]),
+              payType: 'online'
+            };
+          }
+        }
+        
+        if (type === 1 && description.includes('折')) {
+          return {
+            id: index,
+            type: type,
+            description: description,
+            condition: '',
+            discount: 0,
+            payType: 'any'
+          };
+        }
+        
+        if (type === 2) {
+          return {
+            id: index,
+            type: type,
+            description: description,
+            condition: '',
+            discount: 0,
+            payType: 'any'
+          };
+        }
+        
+        return null;
+      },
+      checkCouponAvailable(coupon) {
+        const goodsTotal = parseFloat(this.goodsTotal);
+        
+        if (coupon.payType === 'online' && this.selectedPay === 'balance') {
+          return false;
+        }
+        
+        if (coupon.minAmount && goodsTotal < coupon.minAmount) {
+          return false;
+        }
+        
+        return true;
+      },
+      getCouponTip(coupon) {
+        const goodsTotal = parseFloat(this.goodsTotal);
+        
+        if (coupon.payType === 'online' && this.selectedPay === 'balance') {
+          return '仅限在线支付使用';
+        }
+        
+        if (coupon.minAmount && goodsTotal < coupon.minAmount) {
+          return `还差￥${(coupon.minAmount - goodsTotal).toFixed(1)}元可用`;
+        }
+        
+        return '不可使用';
+      },
+      selectCoupon(index, coupon) {
+        if (!coupon.available) {
+          return;
+        }
+        this.tempCouponIndex = index;
+      },
+      notUseCoupon() {
+        this.tempCouponIndex = -1;
+      },
+      confirmSelectCoupon() {
+        this.selectedCouponIndex = this.tempCouponIndex;
+        if (this.selectedCouponIndex >= 0 && this.availableCoupons[this.selectedCouponIndex]) {
+          this.selectedCoupon = this.availableCoupons[this.selectedCouponIndex];
+        } else {
+          this.selectedCoupon = null;
+          this.selectedCouponIndex = -1;
+        }
+        this.showCouponModal = false;
+      },
       loadAddressList() {
         const savedAddresses = window.localStorage.getItem('addressList');
         if (savedAddresses) {
@@ -386,6 +583,14 @@
       saveAddressList() {
         window.localStorage.setItem('addressList', JSON.stringify(this.addressList));
         window.localStorage.setItem('selectedAddressIndex', this.selectedAddressIndex.toString());
+      },
+      openAddressModal() {
+        this.tempSelectedIndex = this.selectedAddressIndex;
+        this.showAddressModal = true;
+      },
+      openCouponModal() {
+        this.tempCouponIndex = this.selectedCouponIndex;
+        this.showCouponModal = true;
       },
       goBack() {
         this.$router.go(-1);
@@ -1519,10 +1724,272 @@
     transition: transform 0.3s ease
 
   .slide-up-enter, .slide-up-leave-active
-    .address-modal, .add-address-modal
+    .address-modal, .add-address-modal, .coupon-modal
       transform: translateY(100%)
 
   .slide-up-enter-to, .slide-up-leave
-    .address-modal, .add-address-modal
+    .address-modal, .add-address-modal, .coupon-modal
       transform: translateY(0)
+
+  .coupon-section
+    cursor: pointer
+
+    .section-header
+      border-bottom: none
+      cursor: pointer
+
+      .coupon-info
+        flex: 1
+        display: flex
+        align-items: center
+        justify-content: flex-end
+        margin-right: 8px
+
+        .coupon-name
+          font-size: 13px
+          color: #666
+          margin-right: 8px
+
+        .coupon-discount
+          font-size: 14px
+          font-weight: 600
+          color: #ff6b6b
+
+        .coupon-available
+          font-size: 13px
+          color: #ff6b6b
+
+        .coupon-none
+          font-size: 13px
+          color: #999
+
+      .arrow
+        color: #ccc
+        font-size: 16px
+
+  .coupon-mask
+    position: fixed
+    top: 0
+    left: 0
+    right: 0
+    bottom: 0
+    background: rgba(0, 0, 0, 0.5)
+    display: flex
+    align-items: flex-end
+    justify-content: center
+    z-index: 200
+    backdrop-filter: blur(2px)
+
+    &.fade-enter-active, &.fade-leave-active
+      transition: opacity 0.3s
+
+    &.fade-enter, &.fade-leave-active
+      opacity: 0
+
+    .coupon-modal
+      width: 100%
+      max-height: 70%
+      background: #fff
+      border-radius: 16px 16px 0 0
+      overflow: hidden
+      display: flex
+      flex-direction: column
+
+      .modal-header
+        display: flex
+        align-items: center
+        justify-content: space-between
+        padding: 16px 20px
+        border-bottom: 1px solid #f0f0f0
+        background: #fafafa
+
+        .modal-title
+          font-size: 16px
+          font-weight: 600
+          color: #333
+
+        .modal-close
+          font-size: 24px
+          color: #999
+          cursor: pointer
+          line-height: 1
+
+          &:hover
+            color: #666
+
+      .modal-content
+        flex: 1
+        overflow-y: auto
+        padding: 10px 0
+
+        .coupon-list
+          .coupon-item
+            display: flex
+            align-items: center
+            padding: 14px 16px
+            border-bottom: 1px solid #f5f5f5
+            cursor: pointer
+            transition: background 0.2s
+            position: relative
+            margin: 10px 16px
+            border-radius: 12px
+            background: linear-gradient(135deg, #fff5f5, #fff)
+            border: 1px solid #ffdddd
+
+            &:last-child
+              border-bottom: none
+
+            &:hover
+              background: linear-gradient(135deg, #ffe5e5, #fff)
+
+            &.active
+              background: linear-gradient(135deg, #fff0f0, #fff)
+              border-color: #ff6b6b
+
+            &.disabled
+              opacity: 0.6
+              cursor: not-allowed
+              background: #fafafa
+              border-color: #e8e8e8
+
+              .coupon-left
+                background: linear-gradient(135deg, #e8e8e8, #f0f0f0)
+
+                .symbol, .value
+                  color: #999
+
+                .coupon-condition
+                  color: #bbb
+
+              .coupon-name
+                color: #999
+
+              .coupon-tip
+                color: #bbb
+
+            .coupon-left
+              width: 80px
+              padding: 10px 0
+              background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
+              border-radius: 8px 0 0 8px
+              display: flex
+              flex-direction: column
+              align-items: center
+              justify-content: center
+              flex-shrink: 0
+              margin-right: 12px
+
+              .coupon-amount
+                display: flex
+                align-items: baseline
+                color: #fff
+
+                .symbol
+                  font-size: 14px
+                  font-weight: 600
+
+                .value
+                  font-size: 24px
+                  font-weight: 700
+
+              .coupon-condition
+                font-size: 11px
+                color: rgba(255, 255, 255, 0.9)
+                margin-top: 4px
+
+            .coupon-middle
+              flex: 1
+              min-width: 0
+
+              .coupon-name
+                font-size: 14px
+                font-weight: 500
+                color: #333
+                margin-bottom: 4px
+
+              .coupon-tip
+                font-size: 12px
+                color: #ff6b6b
+
+            .coupon-right
+              flex-shrink: 0
+              margin-left: 10px
+
+              .coupon-radio
+                width: 20px
+                height: 20px
+                border-radius: 50%
+                border: 2px solid #d9d9d9
+                display: flex
+                align-items: center
+                justify-content: center
+
+                .radio-inner
+                  width: 10px
+                  height: 10px
+                  border-radius: 50%
+                  background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
+
+              .coupon-status
+                font-size: 12px
+                color: #999
+
+            &.active
+              .coupon-radio
+                border-color: #ff6b6b
+
+          .no-coupon-tip
+            text-align: center
+            padding: 40px 20px
+
+            i
+              font-size: 48px
+              color: #ddd
+              margin-bottom: 12px
+
+            p
+              font-size: 14px
+              color: #999
+
+      .modal-footer
+        display: flex
+        padding: 12px 16px
+        border-top: 1px solid #f0f0f0
+        background: #fff
+        gap: 12px
+
+        .not-use-btn
+          flex: 1
+          height: 44px
+          border: 1px solid #d9d9d9
+          border-radius: 22px
+          font-size: 14px
+          color: #666
+          background: #fafafa
+          cursor: pointer
+          transition: all 0.2s
+
+          &:hover
+            background: #f5f5f5
+
+        .confirm-btn
+          flex: 1
+          height: 44px
+          border: none
+          border-radius: 22px
+          font-size: 14px
+          font-weight: 500
+          color: #fff
+          background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
+          cursor: pointer
+          transition: all 0.2s
+
+          &:hover
+            background: linear-gradient(135deg, #ff5252, #ff7777)
+
+  .summary-section
+    .summary-list
+      .summary-item.discount-item
+        .value.discount
+          color: #ff6b6b
 </style>

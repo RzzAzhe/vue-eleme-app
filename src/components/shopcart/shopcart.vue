@@ -79,6 +79,12 @@
       minPrice: {
         type: Number,
         default: 0
+      },
+      seller: {
+        type: Object,
+        default() {
+          return {};
+        }
       }
     },
     data() {
@@ -191,7 +197,8 @@
           params: {
             selectFoods: this.selectFoods,
             deliveryPrice: this.deliveryPrice,
-            minPrice: this.minPrice
+            minPrice: this.minPrice,
+            seller: this.seller
           }
         });
       },
