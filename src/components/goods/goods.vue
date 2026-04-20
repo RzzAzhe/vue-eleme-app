@@ -40,7 +40,7 @@
         </ul>
       </div>
       <shopcart ref="shopcart" :selectFoods="selectFoods" :deliveryPrice="seller.deliveryPrice"
-                :minPrice="seller.minPrice"></shopcart>
+                :minPrice="seller.minPrice" :seller="seller"></shopcart>
     </div>
     <food @add="addFood" :food="selectedFood" ref="food"></food>
   </div>
