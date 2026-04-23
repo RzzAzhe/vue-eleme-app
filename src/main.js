@@ -2,6 +2,8 @@ import Vue from 'vue';
 import VueRouter from 'vue-router';
 import VueResource from 'vue-resource';
 import App from './App';
+import home from 'components/home/home';
+import shop from 'components/shop/shop';
 import goods from 'components/goods/goods';
 import ratings from 'components/ratings/ratings';
 import seller from 'components/seller/seller';
@@ -14,16 +16,24 @@ Vue.use(VueResource);
 
 const routes = [{
   path: '/',
-  component: goods
+  component: home
 }, {
-  path: '/goods',
-  component: goods
+  path: '/home',
+  component: home
 }, {
-  path: '/ratings',
-  component: ratings
-}, {
-  path: '/seller',
-  component: seller
+  path: '/shop',
+  component: shop,
+  redirect: '/shop/goods',
+  children: [{
+    path: 'goods',
+    component: goods
+  }, {
+    path: 'ratings',
+    component: ratings
+  }, {
+    path: 'seller',
+    component: seller
+  }]
 }, {
   path: '/payment',
   name: 'payment',
