@@ -1,0 +1,143 @@
+{
+  "errno": 0,
+  "data": {
+    "categories": [
+      {
+        "id": 1,
+        "name": "美食",
+        "icon": "🍱",
+        "color": "#ff6b6b"
+      },
+      {
+        "id": 2,
+        "name": "超市",
+        "icon": "🛒",
+        "color": "#4ecdc4"
+      },
+      {
+        "id": 3,
+        "name": "买药",
+        "icon": "💊",
+        "color": "#45b7d1"
+      },
+      {
+        "id": 4,
+        "name": "水果",
+        "icon": "🍎",
+        "color": "#ff9a9e"
+      },
+      {
+        "id": 5,
+        "name": "甜品",
+        "icon": "🍰",
+        "color": "#fecfef"
+      },
+      {
+        "id": 6,
+        "name": "鲜花",
+        "icon": "💐",
+        "color": "#a8e6cf"
+      },
+      {
+        "id": 7,
+        "name": "生鲜",
+        "icon": "🥬",
+        "color": "#88d8b0"
+      },
+      {
+        "id": 8,
+        "name": "跑腿",
+        "icon": "🏃",
+        "color": "#ffd93d"
+      }
+    ],
+    "pinhaofan": [
+      {
+        "id": 1,
+        "title": "超值拼单",
+        "desc": "低至5折",
+        "image": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E5%A4%96%E5%8D%96%E9%A4%90%E9%A5%AE%E7%B2%BE%E7%BE%8E%E8%8F%9C%E5%93%81%E5%B1%95%E7%A4%BA%E5%9B%BE%E7%89%87&image_size=square_hd",
+        "price": "9.9",
+        "tag": "爆款"
+      },
+      {
+        "id": 2,
+        "title": "满减优惠",
+        "desc": "满30减15",
+        "image": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E7%B2%BE%E7%BE%8E%E7%9A%84%E5%A4%96%E5%8D%96%E9%A4%90%E5%8E%85%E5%86%85%E6%99%AF%E5%B1%95%E7%A4%BA&image_size=square_hd",
+        "price": "12.8",
+        "tag": "优惠"
+      },
+      {
+        "id": 3,
+        "title": "新人专享",
+        "desc": "首单立减",
+        "image": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E5%A4%96%E5%8D%96%E9%A4%90%E5%8E%85%E9%A4%90%E6%A1%8C%E9%A3%9F%E7%89%A9%E5%B1%95%E7%A4%BA%E5%9B%BE%E7%89%87&image_size=square_hd",
+        "price": "0.01",
+        "tag": "新人"
+      }
+    ],
+    "sellers": [
+      {
+        "id": "1",
+        "name": "粥品香坊（回龙观）",
+        "logo": "http://static.galileo.xiaojukeji.com/static/tms/seller_avatar_256px.jpg",
+        "score": 4.2,
+        "deliveryTime": 38,
+        "minPrice": 20,
+        "deliveryPrice": 4,
+        "description": "蜂鸟专送",
+        "tags": ["品质商家", "满28减5", "支持发票"],
+        "sales": "月售90单"
+      },
+      {
+        "id": "2",
+        "name": "黄焖鸡米饭",
+        "logo": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E9%A4%90%E5%8E%85%E9%A4%90%E5%8E%85logo%E8%AE%BE%E8%AE%A1%E7%AE%80%E6%B4%81%E7%8E%B0%E4%BB%A3%E9%A3%8E%E6%A0%BC&image_size=square",
+        "score": 4.8,
+        "deliveryTime": 25,
+        "minPrice": 15,
+        "deliveryPrice": 3,
+        "description": "24小时营业",
+        "tags": ["24小时", "满20减10"],
+        "sales": "月售320单"
+      },
+      {
+        "id": "3",
+        "name": "星巴克咖啡",
+        "logo": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E5%92%96%E5%95%A1%E9%A4%90%E5%8E%85logo%E7%8E%B0%E4%BB%A3%E7%AE%80%E7%BA%A6%E8%AE%BE%E8%AE%A1&image_size=square",
+        "score": 4.9,
+        "deliveryTime": 30,
+        "minPrice": 30,
+        "deliveryPrice": 5,
+        "description": "品牌专卖",
+        "tags": ["品牌", "满50减15"],
+        "sales": "月售180单"
+      },
+      {
+        "id": "4",
+        "name": "麦当劳",
+        "logo": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E5%BF%AB%E9%A4%90%E9%A4%90%E5%8E%85logo%E8%AE%BE%E8%AE%A1%E7%BA%A2%E8%89%B2%E6%8E%A7%E7%8E%B0%E4%BB%A3%E9%A3%8E%E6%A0%BC&image_size=square",
+        "score": 4.5,
+        "deliveryTime": 20,
+        "minPrice": 25,
+        "deliveryPrice": 3,
+        "description": "24小时营业",
+        "tags": ["24小时", "满30减8"],
+        "sales": "月售450单"
+      },
+      {
+        "id": "5",
+        "name": "肯德基",
+        "logo": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E9%B8%A1%E8%82%89%E5%BF%AB%E9%A4%90%E9%A4%90%E5%8E%85logo%E7%BA%A2%E8%89%B2%E7%8E%B0%E4%BB%A3%E8%AE%BE%E8%AE%A1&image_size=square",
+        "score": 4.6,
+        "deliveryTime": 22,
+        "minPrice": 28,
+        "deliveryPrice": 4,
+        "description": "新品上市",
+        "tags": ["新品", "满40减12"],
+        "sales": "月售380单"
+      }
+    ]
+  }
+}
