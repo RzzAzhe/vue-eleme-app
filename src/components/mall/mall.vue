@@ -8,110 +8,87 @@
       </div>
       <div class="search-wrapper" @click="showSearch">
         <span class="search-icon">🔍</span>
-        <span class="search-placeholder">搜索超市、商品</span>
+        <span class="search-placeholder">搜索商品</span>
       </div>
     </div>
 
-    <div class="content" ref="contentWrapper">
-      <div class="categories">
-        <div class="category-item" v-for="category in categories" :key="category.id">
-          <div class="category-icon" :style="{backgroundColor: category.color}">
-            {{category.icon}}
-          </div>
-          <div class="category-name">{{category.name}}</div>
-        </div>
+    <div class="goods-container">
+      <div class="menu-wrapper" ref="menuWrapper">
+        <ul>
+          <li v-for="(item, index) in goods" class="menu-item" :class="{'current': currentIndex === index}"
+              @click="selectMenu(index, $event)">
+            <span class="text border-1px">
+              <span v-show="item.type > 0" class="icon" :class="classMap[item.type]"></span>{{item.name}}
+            </span>
+          </li>
+        </ul>
       </div>
-
-      <div class="promotion-section">
-        <div class="section-header">
-          <span class="section-title">限时特惠</span>
-          <span class="section-desc">满减优惠进行中</span>
-          <span class="more">查看更多 ></span>
-        </div>
-        <div class="promotion-list">
-          <div class="promotion-item" v-for="item in promotions" :key="item.id">
-            <div class="item-tag" :class="'tag-' + item.tag">{{item.tag}}</div>
-            <div class="item-image">
-              <img :src="item.image" alt="">
-            </div>
-            <div class="item-info">
-              <div class="item-title">{{item.title}}</div>
-              <div class="item-desc">{{item.desc}}</div>
-              <div class="item-price">
-                <span class="now">¥{{item.price}}</span>
-                <span class="go">立即抢</span>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="foods-wrapper" ref="foodsWrapper">
+        <ul>
+          <li v-for="item in goods" class="food-list" ref="foodList">
+            <h1 class="title">{{item.name}}</h1>
+            <ul>
+              <li @click="selectFood(food, $event)" v-for="food in item.foods" class="food-item border-1px">
+                <div class="icon">
+                  <img width="57" height="57" :src="food.icon">
+                </div>
+                <div class="content">
+                  <h2 class="name">{{food.name}}</h2>
+                  <p class="desc">{{food.description}}</p>
+                  <div class="extra">
+                    <span class="count">月售{{food.sellCount}}份</span><span>好评率{{food.rating}}%</span>
+                  </div>
+                  <div class="price">
+                    <span class="now">￥{{food.price}}</span><span class="old"
+                                                                  v-show="food.oldPrice">￥{{food.oldPrice}}</span>
+                  </div>
+                  <div class="cartcontrol-wrapper">
+                    <cartcontrol @add="addFood" :food="food"></cartcontrol>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </li>
+        </ul>
       </div>
-
-      <div class="seller-section">
-        <div class="section-header">
-          <span class="section-title">附近超市</span>
-          <span class="more">查看全部 ></span>
-        </div>
-        <div class="seller-list">
-          <div class="seller-item" v-for="seller in sellers" :key="seller.id" @click="goToShop(seller)">
-            <div class="seller-logo">
-              <img :src="seller.logo" alt="">
-            </div>
-            <div class="seller-info">
-              <div class="seller-header">
-                <span class="seller-name">{{seller.name}}</span>
-                <span class="seller-badge" v-if="seller.tags.includes('品质商家')">品质</span>
-              </div>
-              <div class="seller-stats">
-                <span class="score">★ {{seller.score}}</span>
-                <span class="sales">{{seller.sales}}</span>
-                <span class="delivery-time">约{{seller.deliveryTime}}分钟</span>
-              </div>
-              <div class="seller-delivery-type">
-                <span class="type-badge">{{seller.deliveryType}}</span>
-              </div>
-              <div class="seller-tags">
-                <span class="tag" v-for="(tag, index) in seller.tags" :key="index">{{tag}}</span>
-              </div>
-              <div class="seller-delivery">
-                <span class="delivery-info">
-                  起送¥{{seller.minPrice}} | 配送¥{{seller.deliveryPrice}} | {{seller.description}}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <shopcart ref="shopcart" :selectFoods="selectFoods" :deliveryPrice="mallSeller.deliveryPrice"
+                :minPrice="mallSeller.minPrice" :seller="mallSeller"></shopcart>
     </div>
+
+    <food @add="addFood" :food="selectedFood" ref="food"></food>
 
     <div class="bottom-nav">
-      <div class="nav-item" @click="navigateTo('home')">
+      <div class="nav-item" :class="{'active': currentRoute === 'home'}" @click="navigateTo('home')">
         <span class="nav-icon">🏠</span>
         <span class="nav-text">首页</span>
+        <span class="nav-indicator" v-if="currentRoute === 'home'"></span>
       </div>
-      <div class="nav-item active">
+      <div class="nav-item" :class="{'active': currentRoute === 'mall'}" @click="navigateTo('mall')">
         <span class="nav-icon">🛍️</span>
         <span class="nav-text">商城</span>
+        <span class="nav-indicator" v-if="currentRoute === 'mall'"></span>
       </div>
-      <div class="nav-item" @click="navigateTo('order')">
+      <div class="nav-item" :class="{'active': currentRoute === 'order'}" @click="navigateTo('order')">
         <span class="nav-icon">📋</span>
         <span class="nav-text">订单</span>
+        <span class="nav-indicator" v-if="currentRoute === 'order'"></span>
       </div>
-      <div class="nav-item" @click="navigateTo('profile')">
+      <div class="nav-item" :class="{'active': currentRoute === 'profile'}" @click="navigateTo('profile')">
         <span class="nav-icon">👤</span>
         <span class="nav-text">我的</span>
+        <span class="nav-indicator" v-if="currentRoute === 'profile'"></span>
       </div>
     </div>
 
     <div class="search-modal" v-show="searchVisible" @click="hideSearch">
       <div class="search-content" @click.stop>
         <div class="search-header">
-          <input type="text" class="search-input" placeholder="搜索超市、商品名称" v-model="searchText" @input="onSearch">
+          <input type="text" class="search-input" placeholder="搜索商品名称" v-model="searchText" @input="onSearch">
           <span class="search-cancel" @click="hideSearch">取消</span>
         </div>
         <div class="search-results" v-if="searchResults.length > 0">
           <div class="result-item" v-for="(result, index) in searchResults" :key="index" @click="selectResult(result)">
-            <span class="result-icon" v-if="result.type === 'seller'">🏪</span>
-            <span class="result-icon" v-else>📦</span>
+            <span class="result-icon">📦</span>
             <span class="result-text">{{result.name}}</span>
           </div>
         </div>
@@ -128,62 +105,135 @@
 
 <script>
 import BScroll from 'better-scroll';
-const response = require('../../common/data/mallData.json');
+import shopcart from 'components/shopcart/shopcart';
+import cartcontrol from 'components/cartcontrol/cartcontrol';
+import food from 'components/food/food';
+const goodsResponse = require('../../common/data/goods.json');
 
 const ERR_OK = 0;
 
-const allSellers = [
-  { id: 'm1', name: '永辉超市', type: 'seller' },
-  { id: 'm2', name: '大润发', type: 'seller' },
-  { id: 'm3', name: '盒马鲜生', type: 'seller' },
-  { id: 'm4', name: '山姆会员商店', type: 'seller' },
-  { id: 'm5', name: '家乐福', type: 'seller' }
-];
-
-const allGoods = [
-  { id: 'g1', name: '新鲜草莓', type: 'goods' },
-  { id: 'g2', name: '蒙牛纯牛奶', type: 'goods' },
-  { id: 'g3', name: '进口香蕉', type: 'goods' },
-  { id: 'g4', name: '五花肉', type: 'goods' },
-  { id: 'g5', name: '薯片零食大礼包', type: 'goods' },
-  { id: 'g6', name: '金龙鱼调和油', type: 'goods' },
-  { id: 'g7', name: '洗发水沐浴露', type: 'goods' },
-  { id: 'g8', name: '婴儿纸尿裤', type: 'goods' },
-  { id: 'g9', name: '洗衣液', type: 'goods' },
-  { id: 'g10', name: '纸巾抽纸', type: 'goods' }
-];
+const allGoodsList = [];
 
 export default {
   name: 'Mall',
   data() {
     return {
-      categories: [],
-      promotions: [],
-      sellers: [],
+      goods: [],
+      listHeight: [],
+      scrollY: 0,
+      selectedFood: {},
       searchVisible: false,
       searchText: '',
       searchResults: [],
-      hotSearches: ['永辉超市', '盒马鲜生', '新鲜草莓', '牛奶', '零食']
+      hotSearches: ['新鲜草莓', '牛奶', '零食', '蔬菜', '水果'],
+      classMap: ['decrease', 'discount', 'special', 'invoice', 'guarantee'],
+      mallSeller: {
+        deliveryPrice: 3,
+        minPrice: 20,
+        name: '商城精选'
+      }
     };
   },
-  created() {
-    if (response.errno === ERR_OK) {
-      this.categories = response.data.categories;
-      this.promotions = response.data.promotions;
-      this.sellers = response.data.sellers;
+  computed: {
+    currentIndex() {
+      for (let i = 0; i < this.listHeight.length; i++) {
+        let height1 = this.listHeight[i];
+        let height2 = this.listHeight[i + 1];
+        if (!height2 || (this.scrollY >= height1 && this.scrollY < height2)) {
+          return i;
+        }
+      }
+      return 0;
+    },
+    selectFoods() {
+      let foods = [];
+      this.goods.forEach((good) => {
+        good.foods.forEach((food) => {
+          if (food.count) {
+            foods.push(food);
+          }
+        });
+      });
+      return foods;
+    },
+    currentRoute() {
+      const path = this.$route.path;
+      if (path === '/' || path === '/home') return 'home';
+      if (path === '/mall') return 'mall';
+      if (path === '/order') return 'order';
+      if (path === '/profile') return 'profile';
+      return 'mall';
     }
   },
-  mounted() {
-    this.$nextTick(() => {
-      this._initScroll();
-    });
+  created() {
+    if (goodsResponse.errno === ERR_OK) {
+      this.goods = goodsResponse.data;
+      this.goods.forEach((good) => {
+        good.foods.forEach((food) => {
+          allGoodsList.push(food);
+        });
+      });
+      this.$nextTick(() => {
+        this._initScroll();
+        this._calculateHeight();
+      });
+    }
   },
   methods: {
+    selectMenu(index, event) {
+      if (!event._constructed) {
+        return;
+      }
+      let foodList = this.$refs.foodList;
+      let el = foodList[index];
+      this.foodsScroll.scrollToElement(el, 300);
+    },
+    selectFood(food, event) {
+      if (!event._constructed) {
+        return;
+      }
+      this.selectedFood = food;
+      this.$refs.food.show();
+    },
+    addFood(target) {
+      this._drop(target);
+    },
+    _drop(target) {
+      this.$nextTick(() => {
+        this.$refs.shopcart.drop(target);
+      });
+    },
     _initScroll() {
-      this.contentScroll = new BScroll(this.$refs.contentWrapper, {
+      if (!this.$refs.menuWrapper || !this.$refs.foodsWrapper) {
+        return;
+      }
+      this.meunScroll = new BScroll(this.$refs.menuWrapper, {
+        click: true
+      });
+
+      this.foodsScroll = new BScroll(this.$refs.foodsWrapper, {
         click: true,
         probeType: 3
       });
+
+      this.foodsScroll.on('scroll', (pos) => {
+        this.scrollY = Math.abs(Math.round(pos.y));
+      });
+    },
+    _calculateHeight() {
+      let foodList = this.$refs.foodList;
+      if (!foodList || foodList.length === 0) {
+        return;
+      }
+      let height = 0;
+      this.listHeight.push(height);
+      for (let i = 0; i < foodList.length; i++) {
+        let item = foodList[i];
+        if (item && item.clientHeight) {
+          height += item.clientHeight;
+        }
+        this.listHeight.push(height);
+      }
     },
     showSearch() {
       this.searchVisible = true;
@@ -201,38 +251,29 @@ export default {
         return;
       }
       const keyword = this.searchText.toLowerCase();
-      const sellerResults = allSellers.filter(s =>
-        s.name.toLowerCase().includes(keyword)
-      ).map(s => ({ ...s }));
-      const goodsResults = allGoods.filter(g =>
+      const results = allGoodsList.filter(g =>
         g.name.toLowerCase().includes(keyword)
-      ).map(g => ({ ...g }));
-      this.searchResults = [...sellerResults, ...goodsResults].slice(0, 10);
+      ).map(g => ({ ...g, type: 'goods' }));
+      this.searchResults = results.slice(0, 10);
     },
     searchHot(item) {
       this.searchText = item;
       this.onSearch();
     },
     selectResult(result) {
-      if (result.type === 'seller') {
-        this.hideSearch();
-        this.$router.push({
-          path: '/mall-shop',
-          query: { id: result.id }
-        });
-      } else {
-        console.log('搜索商品：' + result.name);
-      }
-    },
-    goToShop(seller) {
-      this.$router.push({
-        path: '/mall-shop',
-        query: { id: seller.id }
-      });
+      this.hideSearch();
+      this.selectedFood = result;
+      this.$refs.food.show();
     },
     navigateTo(path) {
+      if (path === this.currentRoute) return;
       this.$router.push('/' + path);
     }
+  },
+  components: {
+    shopcart,
+    cartcontrol,
+    food
   }
 };
 </script>
@@ -253,6 +294,7 @@ export default {
     display: flex
     align-items: center
     box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2)
+    flex-shrink: 0
 
     .location
       display: flex
@@ -295,277 +337,167 @@ export default {
         font-size: 13px
         color: #999
 
-  .content
+  .goods-container
     flex: 1
+    display: flex
+    position: relative
     overflow: hidden
-    padding-bottom: 50px
+    padding-bottom: 52px
 
-    .categories
-      background: #fff
-      padding: 16px
-      margin-bottom: 12px
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04)
+    .menu-wrapper
+      flex: 0 0 85px
+      width: 85px
+      background: #f8f9fa
 
-      .category-item
-        display: inline-block
-        width: 25%
-        text-align: center
-        margin-bottom: 12px
-        cursor: pointer
-        transition: transform 0.2s
+      .menu-item
+        display: table
+        height: 56px
+        width: 72px
+        padding: 0 6px
+        line-height: 14px
+        position: relative
+        transition: all 0.2s ease
 
-        &:hover
-          transform: scale(1.05)
-
-        .category-icon
-          width: 48px
-          height: 48px
-          border-radius: 12px
-          margin: 0 auto 8px
-          display: flex
-          align-items: center
-          justify-content: center
-          font-size: 24px
-          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08)
-
-        .category-name
-          font-size: 12px
-          color: #333
-          font-weight: 500
-
-    .promotion-section
-      background: #fff
-      margin-bottom: 12px
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04)
-
-      .section-header
-        padding: 12px 16px
-        display: flex
-        align-items: center
-        border-bottom: 1px solid #f0f0f0
-
-        .section-title
-          font-size: 16px
-          font-weight: 600
-          color: #333
-          margin-right: 8px
-
-        .section-desc
-          font-size: 12px
-          color: #4caf50
-          background: #e8f5e9
-          padding: 2px 6px
-          border-radius: 4px
-
-        .more
-          margin-left: auto
-          font-size: 12px
-          color: #999
-
-      .promotion-list
-        padding: 16px
-        display: flex
-        justify-content: space-between
-
-        .promotion-item
-          flex: 1
-          margin: 0 4px
-          background: #fff
-          border-radius: 12px
-          overflow: hidden
+        &.current
           position: relative
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08)
-          cursor: pointer
-          transition: transform 0.2s, box-shadow 0.2s
-
-          &:hover
-            transform: translateY(-2px)
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12)
-
-          .item-tag
-            position: absolute
-            top: 0
-            left: 0
-            padding: 2px 8px
-            font-size: 10px
-            color: #fff
-            border-radius: 0 0 6px 0
-            z-index: 10
-
-            &.tag-爆款
-              background: linear-gradient(135deg, #ff6b6b, #ff8e8e)
-
-            &.tag-优惠
-              background: linear-gradient(135deg, #4ecdc4, #44a08d)
-
-            &.tag-新人
-              background: linear-gradient(135deg, #f093fb, #f5576c)
-
-          .item-image
-            width: 100%
-            height: 80px
-            overflow: hidden
-
-            img
-              width: 100%
-              height: 100%
-              object-fit: cover
-
-          .item-info
-            padding: 8px
-
-            .item-title
-              font-size: 13px
-              font-weight: 600
-              color: #333
-              margin-bottom: 4px
-              overflow: hidden
-              text-overflow: ellipsis
-              white-space: nowrap
-
-            .item-desc
-              font-size: 11px
-              color: #999
-              margin-bottom: 6px
-
-            .item-price
-              display: flex
-              align-items: center
-              justify-content: space-between
-
-              .now
-                font-size: 15px
-                font-weight: 600
-                color: #ff6b6b
-
-              .go
-                font-size: 10px
-                color: #fff
-                background: linear-gradient(135deg, #4caf50, #66bb6a)
-                padding: 2px 8px
-                border-radius: 10px
-
-    .seller-section
-      background: #fff
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04)
-
-      .section-header
-        padding: 12px 16px
-        display: flex
-        align-items: center
-        justify-content: space-between
-        border-bottom: 1px solid #f0f0f0
-
-        .section-title
-          font-size: 16px
+          z-index: 10
+          margin-top: -1px
+          background: #fff
           font-weight: 600
-          color: #333
+          border-radius: 8px 0 0 8px
+          box-shadow: -4px 0 12px rgba(0, 0, 0, 0.04)
 
-        .more
+          &:before
+            content: ''
+            position: absolute
+            left: 0
+            top: 0
+            bottom: 0
+            width: 3px
+            background: linear-gradient(180deg, #4caf50, #66bb6a)
+            border-radius: 0 2px 2px 0
+
+          .text
+            border-none()
+
+        .icon
+          display: inline-block
+          vertical-align: top
+          width: 14px
+          height: 14px
+          margin-right: 4px
+          background-size: 14px 14px
+          background-repeat: no-repeat
+
+          &.decrease
+            bg-image('../goods/decrease_3')
+
+          &.discount
+            bg-image('../goods/discount_3')
+
+          &.guarantee
+            bg-image('../goods/guarantee_3')
+
+          &.invoice
+            bg-image('../goods/invoice_3')
+
+          &.special
+            bg-image('../goods/special_3')
+
+        .text
+          display: table-cell
+          width: 72px
+          vertical-align: middle
+          border-1px(rgba(7, 17, 27, 0.05))
           font-size: 12px
-          color: #999
+          color: #333
+          padding: 0 4px
 
-      .seller-list
-        .seller-item
-          padding: 16px
-          display: flex
-          border-bottom: 1px solid #f5f5f5
-          cursor: pointer
-          transition: background 0.2s
+    .foods-wrapper
+      flex: 1
+      background: #fff
+      border-radius: 12px 0 0 0
+      margin-left: -4px
+      position: relative
+      z-index: 5
 
-          &:hover
-            background: #fafafa
+      .title
+        padding-left: 16px
+        height: 32px
+        line-height: 32px
+        border-left: 3px solid #4caf50
+        font-size: 12px
+        color: #999
+        background: #fafafa
+        margin: 0
+        font-weight: 500
 
-          &:last-child
-            border-bottom: none
+      .food-item
+        display: flex
+        margin: 16px
+        padding-bottom: 16px
+        border-1px(rgba(7, 17, 27, 0.06))
+        position: relative
 
-          .seller-logo
-            width: 64px
-            height: 64px
+        &:last-child
+          border-none()
+          margin-bottom: 0
+
+        .icon
+          flex: 0 0 64px
+          margin-right: 12px
+
+          img
             border-radius: 8px
-            overflow: hidden
-            margin-right: 12px
-            flex-shrink: 0
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08)
 
-            img
-              width: 100%
-              height: 100%
-              object-fit: cover
+        .content
+          flex: 1
+          position: relative
 
-          .seller-info
-            flex: 1
-            min-width: 0
+          .name
+            margin: 2px 0 6px 0
+            height: 16px
+            line-height: 16px
+            font-size: 15px
+            color: #333
+            font-weight: 500
 
-            .seller-header
-              display: flex
-              align-items: center
-              margin-bottom: 6px
+          .desc, .extra
+            line-height: 12px
+            font-size: 11px
+            color: #999
 
-              .seller-name
-                font-size: 15px
-                font-weight: 600
-                color: #333
-                overflow: hidden
-                text-overflow: ellipsis
-                white-space: nowrap
+          .desc
+            line-height: 14px
+            margin-bottom: 6px
+            display: -webkit-box
+            -webkit-line-clamp: 1
+            -webkit-box-orient: vertical
+            overflow: hidden
 
-              .seller-badge
-                font-size: 10px
-                color: #fff
-                background: linear-gradient(135deg, #4caf50, #66bb6a)
-                padding: 2px 6px
-                border-radius: 4px
-                margin-left: 6px
+          .extra
+            .count
+              margin-right: 12px
 
-            .seller-stats
-              display: flex
-              align-items: center
-              margin-bottom: 6px
+          .price
+            font-weight: 600
+            line-height: 24px
 
-              .score
-                font-size: 12px
-                color: #ff9800
-                font-weight: 500
-                margin-right: 12px
+            .now
+              margin-right: 8px
+              font-size: 16px
+              color: #ff6b6b
 
-              .sales
-                font-size: 11px
-                color: #999
-                margin-right: 12px
+            .old
+              text-decoration: line-through
+              font-size: 11px
+              color: #bbb
 
-              .delivery-time
-                font-size: 11px
-                color: #999
-
-            .seller-delivery-type
-              margin-bottom: 6px
-
-              .type-badge
-                font-size: 10px
-                color: #4caf50
-                background: #e8f5e9
-                padding: 2px 6px
-                border-radius: 4px
-
-            .seller-tags
-              display: flex
-              flex-wrap: wrap
-              margin-bottom: 6px
-
-              .tag
-                font-size: 10px
-                color: #666
-                background: #f5f5f5
-                padding: 2px 6px
-                border-radius: 4px
-                margin-right: 6px
-                margin-bottom: 4px
-
-            .seller-delivery
-              .delivery-info
-                font-size: 11px
-                color: #999
+          .cartcontrol-wrapper
+            position: absolute
+            right: 0
+            bottom: 8px
 
   .bottom-nav
     position: fixed
@@ -588,31 +520,57 @@ export default {
       cursor: pointer
       transition: all 0.2s
       padding: 4px 0
+      position: relative
 
       .nav-icon
         font-size: 20px
         margin-bottom: 2px
-        transition: transform 0.2s
+        transition: transform 0.2s, color 0.2s
 
       .nav-text
         font-size: 10px
         color: #999
-        transition: color 0.2s
+        transition: color 0.2s, font-weight 0.2s
+
+      .nav-indicator
+        position: absolute
+        top: 0
+        left: 50%
+        transform: translateX(-50%)
+        width: 32px
+        height: 3px
+        background: linear-gradient(90deg, #4caf50, #66bb6a)
+        border-radius: 0 0 2px 2px
+        box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4)
 
       &.active
         .nav-icon
-          transform: scale(1.1)
+          transform: scale(1.15)
+          animation: bounce 0.4s ease
 
         .nav-text
           color: #4caf50
-          font-weight: 500
+          font-weight: 700
+          transform: scale(1.05)
 
-      &:hover
+      &:hover:not(.active)
         .nav-icon
           transform: scale(1.05)
 
         .nav-text
           color: #4caf50
+
+      &:active
+        .nav-icon
+          transform: scale(0.95)
+
+  @keyframes bounce
+    0%
+      transform: scale(1.15)
+    50%
+      transform: scale(1.25)
+    100%
+      transform: scale(1.15)
 
   .search-modal
     position: fixed
@@ -624,6 +582,7 @@ export default {
     z-index: 1000
     display: flex
     flex-direction: column
+    backdrop-filter: blur(2px)
 
     .search-content
       background: #fff
@@ -644,6 +603,10 @@ export default {
           padding: 0 16px
           font-size: 14px
           outline: none
+          transition: box-shadow 0.2s
+
+          &:focus
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.3)
 
           &::placeholder
             color: #999
@@ -653,6 +616,12 @@ export default {
           color: #4caf50
           margin-left: 12px
           cursor: pointer
+          padding: 4px 8px
+          border-radius: 4px
+          transition: background 0.2s
+
+          &:hover
+            background: #e8f5e9
 
       .search-results
         max-height: 300px
@@ -672,6 +641,13 @@ export default {
           .result-icon
             font-size: 16px
             margin-right: 12px
+            width: 24px
+            height: 24px
+            display: flex
+            align-items: center
+            justify-content: center
+            background: #f5f5f5
+            border-radius: 6px
 
           .result-text
             font-size: 14px
@@ -704,4 +680,5 @@ export default {
             &:hover
               background: #4caf50
               color: #fff
+              transform: scale(1.02)
 </style>
