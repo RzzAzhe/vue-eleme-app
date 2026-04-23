@@ -69,7 +69,16 @@
   export default {
     props: {
       seller: {
-        type: Object
+        type: Object,
+        default() {
+          return {
+            score: 0,
+            rankRate: 0,
+            serviceScore: 0,
+            foodScore: 0,
+            deliveryTime: 0
+          };
+        }
       }
     },
     data() {
@@ -95,13 +104,19 @@
       if (response.errno === ERR_OK) {
         this.ratings = response.data;
         this.$nextTick(() => {
-          this.scroll = new BScroll(this.$refs.ratings, {
-            click: true
-          });
+          this._initScroll();
         });
       }
     },
     methods: {
+      _initScroll() {
+        if (!this.$refs.ratings) {
+          return;
+        }
+        this.scroll = new BScroll(this.$refs.ratings, {
+          click: true
+        });
+      },
       needShow(type, text) {
         if (this.onlyContent && !text) {
           return false;
@@ -115,13 +130,17 @@
       selectRating(type) {
         this.selectType = type;
         this.$nextTick(() => {
-          this.scroll.refresh();
+          if (this.scroll) {
+            this.scroll.refresh();
+          }
         });
       },
       toggleContent() {
         this.onlyContent = !this.onlyContent;
         this.$nextTick(() => {
-          this.scroll.refresh();
+          if (this.scroll) {
+            this.scroll.refresh();
+          }
         });
       }
     },

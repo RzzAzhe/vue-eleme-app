@@ -77,7 +77,23 @@
   export default {
     props: {
       seller: {
-        type: Object
+        type: Object,
+        default() {
+          return {
+            id: '',
+            name: '',
+            score: 0,
+            ratingCount: 0,
+            sellCount: 0,
+            minPrice: 0,
+            deliveryPrice: 0,
+            deliveryTime: 0,
+            bulletin: '',
+            supports: [],
+            pics: [],
+            infos: []
+          };
+        }
       }
     },
     data() {
@@ -118,6 +134,9 @@
         saveToLocal(this.seller.id, 'favorite', this.favorite);
       },
       _initScroll() {
+        if (!this.$refs.seller) {
+          return;
+        }
         if (!this.scroll) {
           this.scroll = new BScroll(this.$refs.seller, {
             click: true
@@ -127,22 +146,29 @@
         }
       },
       _initPics() {
-        if (this.seller.pics) {
-          let picWidth = 120;
-          let margin = 6;
-          let width = (picWidth + margin) * this.seller.pics.length - margin;
-          this.$refs.picList.style.width = width + 'px';
-          this.$nextTick(() => {
-            if (!this.picScroll) {
-              this.picScroll = new BScroll(this.$refs.picWrapper, {
-                scrollX: true,
-                eventPassthrough: 'vertical'
-              });
-            } else {
-              this.picScroll.refresh();
-            }
-          });
+        if (!this.seller.pics || this.seller.pics.length === 0) {
+          return;
         }
+        if (!this.$refs.picList || !this.$refs.picWrapper) {
+          return;
+        }
+        let picWidth = 120;
+        let margin = 6;
+        let width = (picWidth + margin) * this.seller.pics.length - margin;
+        this.$refs.picList.style.width = width + 'px';
+        this.$nextTick(() => {
+          if (!this.$refs.picWrapper) {
+            return;
+          }
+          if (!this.picScroll) {
+            this.picScroll = new BScroll(this.$refs.picWrapper, {
+              scrollX: true,
+              eventPassthrough: 'vertical'
+            });
+          } else {
+            this.picScroll.refresh();
+          }
+        });
       }
     },
     components: {
