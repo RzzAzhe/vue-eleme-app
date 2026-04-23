@@ -610,17 +610,20 @@ export default {
         left: 50%
         transform: translateX(-50%)
         width: 32px
-        height: 2px
+        height: 3px
         background: linear-gradient(90deg, #ff6b6b, #ff8e8e)
         border-radius: 0 0 2px 2px
+        box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4)
 
       &.active
         .nav-icon
-          transform: scale(1.1)
+          transform: scale(1.15)
+          animation: bounce 0.4s ease
 
         .nav-text
           color: #ff6b6b
-          font-weight: 600
+          font-weight: 700
+          transform: scale(1.05)
 
       &:hover:not(.active)
         .nav-icon
@@ -632,6 +635,14 @@ export default {
       &:active
         .nav-icon
           transform: scale(0.95)
+
+  @keyframes bounce
+    0%
+      transform: scale(1.15)
+    50%
+      transform: scale(1.25)
+    100%
+      transform: scale(1.15)
 
   .search-modal
     position: fixed
