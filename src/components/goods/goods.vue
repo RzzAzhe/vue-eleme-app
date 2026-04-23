@@ -58,7 +58,13 @@
   export default {
     props: {
       seller: {
-        type: Object
+        type: Object,
+        default() {
+          return {
+            deliveryPrice: 0,
+            minPrice: 0
+          };
+        }
       }
     },
     data() {
@@ -140,6 +146,9 @@
         });
       },
       _initScroll() {
+        if (!this.$refs.menuWrapper || !this.$refs.foodsWrapper) {
+          return;
+        }
         this.meunScroll = new BScroll(this.$refs.menuWrapper, {
           click: true
         });
@@ -155,11 +164,16 @@
       },
       _calculateHeight() {
         let foodList = this.$refs.foodList;
+        if (!foodList || foodList.length === 0) {
+          return;
+        }
         let height = 0;
         this.listHeight.push(height);
         for (let i = 0; i < foodList.length; i++) {
           let item = foodList[i];
-          height += item.clientHeight;
+          if (item && item.clientHeight) {
+            height += item.clientHeight;
+          }
           this.listHeight.push(height);
         }
       }

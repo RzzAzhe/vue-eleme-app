@@ -4,21 +4,26 @@
       <span class="back-icon">←</span>
       <span class="back-text">返回</span>
     </div>
-    <v-header :seller="seller"></v-header>
-    <div class="tab border-1px">
-      <div class="tab-item">
-        <router-link to="/shop/goods">商品</router-link>
+    <template v-if="sellerLoaded">
+      <v-header :seller="seller"></v-header>
+      <div class="tab border-1px">
+        <div class="tab-item">
+          <router-link to="/shop/goods">商品</router-link>
+        </div>
+        <div class="tab-item">
+          <router-link to="/shop/ratings">评论</router-link>
+        </div>
+        <div class="tab-item">
+          <router-link to="/shop/seller">商家</router-link>
+        </div>
       </div>
-      <div class="tab-item">
-        <router-link to="/shop/ratings">评论</router-link>
-      </div>
-      <div class="tab-item">
-        <router-link to="/shop/seller">商家</router-link>
-      </div>
+      <keep-alive>
+        <router-view :seller="seller"></router-view>
+      </keep-alive>
+    </template>
+    <div v-else class="loading">
+      加载中...
     </div>
-    <keep-alive>
-      <router-view :seller="seller"></router-view>
-    </keep-alive>
   </div>
 </template>
 
@@ -33,17 +38,37 @@
     name: 'Shop',
     data() {
       return {
+        sellerLoaded: false,
         seller: {
           id: (() => {
             let queryParam = urlParse();
             return queryParam.id || this.$route.query.id;
-          })()
+          })(),
+          name: '',
+          description: '',
+          deliveryTime: 0,
+          score: 0,
+          serviceScore: 0,
+          foodScore: 0,
+          rankRate: 0,
+          minPrice: 0,
+          deliveryPrice: 0,
+          ratingCount: 0,
+          sellCount: 0,
+          bulletin: '',
+          supports: [],
+          avatar: '',
+          pics: [],
+          infos: []
         }
       };
     },
     created() {
       if (response.errno === ERR_OK) {
         this.seller = Object.assign({}, this.seller, response.data);
+        this.sellerLoaded = true;
+      } else {
+        this.sellerLoaded = true;
       }
     },
     methods: {
