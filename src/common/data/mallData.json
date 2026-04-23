@@ -1,0 +1,148 @@
+{
+  "errno": 0,
+  "data": {
+    "categories": [
+      {
+        "id": 1,
+        "name": "生鲜果蔬",
+        "icon": "🥬",
+        "color": "#4caf50"
+      },
+      {
+        "id": 2,
+        "name": "肉禽蛋品",
+        "icon": "🥩",
+        "color": "#ff5722"
+      },
+      {
+        "id": 3,
+        "name": "休闲零食",
+        "icon": "🍿",
+        "color": "#ff9800"
+      },
+      {
+        "id": 4,
+        "name": "乳品饮料",
+        "icon": "🥛",
+        "color": "#2196f3"
+      },
+      {
+        "id": 5,
+        "name": "粮油调味",
+        "icon": "🧂",
+        "color": "#9c27b0"
+      },
+      {
+        "id": 6,
+        "name": "个护清洁",
+        "icon": "🧴",
+        "color": "#e91e63"
+      },
+      {
+        "id": 7,
+        "name": "母婴用品",
+        "icon": "👶",
+        "color": "#00bcd4"
+      },
+      {
+        "id": 8,
+        "name": "家居日用",
+        "icon": "🏠",
+        "color": "#795548"
+      }
+    ],
+    "promotions": [
+      {
+        "id": 1,
+        "title": "限时特惠",
+        "desc": "低至5折",
+        "image": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E8%B6%85%E5%B8%82%E4%BF%83%E9%94%80%E6%B4%BB%E5%8A%A8%E6%B5%B7%E6%8A%A5%E6%96%B0%E9%B2%9C%E6%B0%B4%E6%9E%9C%E8%94%AC%E8%8F%9C%E5%B1%95%E7%A4%BA&image_size=square_hd",
+        "price": "19.9",
+        "tag": "爆款"
+      },
+      {
+        "id": 2,
+        "title": "新人专享",
+        "desc": "满20减10",
+        "image": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E8%B6%85%E5%B8%82%E9%9B%B6%E9%A3%9F%E7%89%9B%E5%A5%B6%E9%A5%BC%E5%B9%B2%E5%B1%95%E7%A4%BA%E5%9B%BE%E7%89%87&image_size=square_hd",
+        "price": "9.9",
+        "tag": "新人"
+      },
+      {
+        "id": 3,
+        "title": "满减优惠",
+        "desc": "满99减20",
+        "image": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E8%B6%85%E5%B8%82%E6%B2%B9%E7%9B%90%E9%85%B1%E9%86%8B%E8%B0%83%E5%91%B3%E5%93%81%E5%B1%95%E7%A4%BA&image_size=square_hd",
+        "price": "59.9",
+        "tag": "优惠"
+      }
+    ],
+    "sellers": [
+      {
+        "id": "m1",
+        "name": "永辉超市",
+        "logo": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E8%B6%85%E5%B8%82logo%E8%AE%BE%E8%AE%A1%E7%BB%BF%E8%89%B2%E7%8E%B0%E4%BB%A3%E9%A3%8E%E6%A0%BC&image_size=square",
+        "score": 4.6,
+        "deliveryTime": 35,
+        "minPrice": 20,
+        "deliveryPrice": 3,
+        "description": "30分钟新鲜达",
+        "tags": ["品质商家", "满39减8", "新人立减"],
+        "sales": "月售1200单",
+        "deliveryType": "蜂鸟专送"
+      },
+      {
+        "id": "m2",
+        "name": "大润发",
+        "logo": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E5%A4%A7%E6%B6%A6%E5%8F%91%E8%B6%85%E5%B8%82logo%E7%BA%A2%E8%89%B2%E8%93%9D%E8%89%B2%E8%AE%BE%E8%AE%A1&image_size=square",
+        "score": 4.5,
+        "deliveryTime": 40,
+        "minPrice": 25,
+        "deliveryPrice": 4,
+        "description": "品牌超市",
+        "tags": ["品牌", "满59减15"],
+        "sales": "月售980单",
+        "deliveryType": "商家配送"
+      },
+      {
+        "id": "m3",
+        "name": "盒马鲜生",
+        "logo": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E7%9B%92%E9%A9%AC%E9%B2%9C%E7%94%9F%E8%B6%85%E5%B8%82logo%E8%93%9D%E8%89%B2%E7%8E%B0%E4%BB%A3%E8%AE%BE%E8%AE%A1&image_size=square",
+        "score": 4.8,
+        "deliveryTime": 30,
+        "minPrice": 30,
+        "deliveryPrice": 5,
+        "description": "新鲜直达",
+        "tags": ["品质商家", "满69减20", "30分钟达"],
+        "sales": "月售1500单",
+        "deliveryType": "盒马配送"
+      },
+      {
+        "id": "m4",
+        "name": "山姆会员商店",
+        "logo": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E5%B1%B1%E5%A7%86%E4%BC%9A%E5%91%98%E5%95%86logo%E8%93%9D%E8%89%B2%E9%87%91%E8%89%B2%E8%AE%BE%E8%AE%A1&image_size=square",
+        "score": 4.9,
+        "deliveryTime": 45,
+        "minPrice": 50,
+        "deliveryPrice": 6,
+        "description": "会员精选",
+        "tags": ["会员店", "品质精选"],
+        "sales": "月售680单",
+        "deliveryType": "山姆配送"
+      },
+      {
+        "id": "m5",
+        "name": "家乐福",
+        "logo": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=%E5%AE%B6%E4%B9%90%E7%A6%8F%E8%B6%85%E5%B8%82logo%E7%BA%A2%E8%89%B2%E8%93%9D%E8%89%B2%E7%8E%B0%E4%BB%A3%E9%A3%8E%E6%A0%BC&image_size=square",
+        "score": 4.4,
+        "deliveryTime": 38,
+        "minPrice": 20,
+        "deliveryPrice": 3,
+        "description": "全球商品",
+        "tags": ["满39减10", "进口商品"],
+        "sales": "月售750单",
+        "deliveryType": "商家配送"
+      }
+    ]
+  }
+}
