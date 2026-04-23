@@ -13,7 +13,7 @@
     </div>
 
     <div class="content" ref="contentWrapper">
-      <div class="categories" ref="categoriesWrapper">
+      <div class="categories">
         <div class="category-item" v-for="category in categories" :key="category.id">
           <div class="category-icon" :style="{backgroundColor: category.color}">
             {{category.icon}}
@@ -81,34 +81,45 @@
     </div>
 
     <div class="bottom-nav">
-      <div class="nav-item active">
+      <div class="nav-item" :class="{'active': currentRoute === 'home'}" @click="navigateTo('home')">
         <span class="nav-icon">🏠</span>
         <span class="nav-text">首页</span>
+        <span class="nav-indicator" v-if="currentRoute === 'home'"></span>
       </div>
-      <div class="nav-item">
+      <div class="nav-item" :class="{'active': currentRoute === 'mall'}" @click="navigateTo('mall')">
         <span class="nav-icon">🛍️</span>
         <span class="nav-text">商城</span>
+        <span class="nav-indicator" v-if="currentRoute === 'mall'"></span>
       </div>
-      <div class="nav-item">
+      <div class="nav-item" :class="{'active': currentRoute === 'order'}" @click="navigateTo('order')">
         <span class="nav-icon">📋</span>
         <span class="nav-text">订单</span>
+        <span class="nav-indicator" v-if="currentRoute === 'order'"></span>
       </div>
-      <div class="nav-item">
+      <div class="nav-item" :class="{'active': currentRoute === 'profile'}" @click="navigateTo('profile')">
         <span class="nav-icon">👤</span>
         <span class="nav-text">我的</span>
+        <span class="nav-indicator" v-if="currentRoute === 'profile'"></span>
       </div>
     </div>
 
     <div class="search-modal" v-show="searchVisible" @click="hideSearch">
       <div class="search-content" @click.stop>
         <div class="search-header">
-          <input type="text" class="search-input" placeholder="搜索商家、商品名称" v-model="searchText" autofocus>
+          <input type="text" class="search-input" placeholder="搜索商家、商品名称" v-model="searchText" @input="onSearch">
           <span class="search-cancel" @click="hideSearch">取消</span>
         </div>
-        <div class="search-hot" v-if="hotSearches.length > 0">
+        <div class="search-results" v-if="searchResults.length > 0">
+          <div class="result-item" v-for="(result, index) in searchResults" :key="index" @click="selectResult(result)">
+            <span class="result-icon" v-if="result.type === 'seller'">🏪</span>
+            <span class="result-icon" v-else>📦</span>
+            <span class="result-text">{{result.name}}</span>
+          </div>
+        </div>
+        <div class="search-hot" v-if="searchResults.length === 0 && hotSearches.length > 0">
           <div class="hot-title">热门搜索</div>
           <div class="hot-list">
-            <span class="hot-item" v-for="(item, index) in hotSearches" :key="index">{{item}}</span>
+            <span class="hot-item" v-for="(item, index) in hotSearches" :key="index" @click="searchHot(item)">{{item}}</span>
           </div>
         </div>
       </div>
@@ -122,6 +133,27 @@ const response = require('../../common/data/homeData.json');
 
 const ERR_OK = 0;
 
+const allSellers = [
+  { id: '1', name: '粥品香坊（回龙观）', type: 'seller' },
+  { id: '2', name: '黄焖鸡米饭', type: 'seller' },
+  { id: '3', name: '星巴克咖啡', type: 'seller' },
+  { id: '4', name: '麦当劳', type: 'seller' },
+  { id: '5', name: '肯德基', type: 'seller' }
+];
+
+const allGoods = [
+  { id: 'g1', name: '皮蛋瘦肉粥', type: 'goods' },
+  { id: 'g2', name: '鲜肉大包', type: 'goods' },
+  { id: 'g3', name: '麦辣鸡腿堡', type: 'goods' },
+  { id: 'g4', name: '薯条', type: 'goods' },
+  { id: 'g5', name: '咖啡拿铁', type: 'goods' },
+  { id: 'g6', name: '黄焖鸡', type: 'goods' },
+  { id: 'g7', name: '炸鸡', type: 'goods' },
+  { id: 'g8', name: '汉堡', type: 'goods' },
+  { id: 'g9', name: '奶茶', type: 'goods' },
+  { id: 'g10', name: '水果沙拉', type: 'goods' }
+];
+
 export default {
   name: 'Home',
   data() {
@@ -131,8 +163,19 @@ export default {
       sellers: [],
       searchVisible: false,
       searchText: '',
+      searchResults: [],
       hotSearches: ['麦当劳', '星巴克', '黄焖鸡', '奶茶', '水果']
     };
+  },
+  computed: {
+    currentRoute() {
+      const path = this.$route.path;
+      if (path === '/' || path === '/home') return 'home';
+      if (path === '/mall') return 'mall';
+      if (path === '/order') return 'order';
+      if (path === '/profile') return 'profile';
+      return 'home';
+    }
   },
   created() {
     if (response.errno === ERR_OK) {
@@ -148,22 +191,61 @@ export default {
   },
   methods: {
     _initScroll() {
-      this.contentScroll = new BScroll(this.$refs.contentWrapper, {
-        click: true,
-        probeType: 3
-      });
+      if (this.$refs.contentWrapper) {
+        this.contentScroll = new BScroll(this.$refs.contentWrapper, {
+          click: true,
+          probeType: 3
+        });
+      }
     },
     showSearch() {
       this.searchVisible = true;
+      this.searchText = '';
+      this.searchResults = [];
     },
     hideSearch() {
       this.searchVisible = false;
+      this.searchText = '';
+      this.searchResults = [];
+    },
+    onSearch() {
+      if (!this.searchText || this.searchText.trim() === '') {
+        this.searchResults = [];
+        return;
+      }
+      const keyword = this.searchText.toLowerCase();
+      const sellerResults = allSellers.filter(s =>
+        s.name.toLowerCase().includes(keyword)
+      ).map(s => ({ ...s }));
+      const goodsResults = allGoods.filter(g =>
+        g.name.toLowerCase().includes(keyword)
+      ).map(g => ({ ...g }));
+      this.searchResults = [...sellerResults, ...goodsResults].slice(0, 10);
+    },
+    searchHot(item) {
+      this.searchText = item;
+      this.onSearch();
+    },
+    selectResult(result) {
+      if (result.type === 'seller') {
+        this.hideSearch();
+        this.$router.push({
+          path: '/shop',
+          query: { id: result.id }
+        });
+      } else {
+        console.log('搜索商品：' + result.name);
+      }
     },
     goToSeller(seller) {
       this.$router.push({
         path: '/shop',
         query: { id: seller.id }
       });
+    },
+    navigateTo(path) {
+      if (path === this.currentRoute) return;
+      this.$router.push('/' + path);
     }
   }
 };
@@ -509,22 +591,47 @@ export default {
       justify-content: center
       cursor: pointer
       transition: all 0.2s
+      padding: 4px 0
+      position: relative
 
       .nav-icon
         font-size: 20px
         margin-bottom: 2px
+        transition: transform 0.2s, color 0.2s
 
       .nav-text
         font-size: 10px
         color: #999
+        transition: color 0.2s, font-weight 0.2s
+
+      .nav-indicator
+        position: absolute
+        top: 0
+        left: 50%
+        transform: translateX(-50%)
+        width: 32px
+        height: 2px
+        background: linear-gradient(90deg, #ff6b6b, #ff8e8e)
+        border-radius: 0 0 2px 2px
 
       &.active
+        .nav-icon
+          transform: scale(1.1)
+
         .nav-text
           color: #ff6b6b
-          font-weight: 500
+          font-weight: 600
 
-      &:hover
-        transform: scale(1.05)
+      &:hover:not(.active)
+        .nav-icon
+          transform: scale(1.05)
+
+        .nav-text
+          color: #ff6b6b
+
+      &:active
+        .nav-icon
+          transform: scale(0.95)
 
   .search-modal
     position: fixed
@@ -536,6 +643,7 @@ export default {
     z-index: 1000
     display: flex
     flex-direction: column
+    backdrop-filter: blur(2px)
 
     .search-content
       background: #fff
@@ -556,6 +664,10 @@ export default {
           padding: 0 16px
           font-size: 14px
           outline: none
+          transition: box-shadow 0.2s
+
+          &:focus
+            box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.3)
 
           &::placeholder
             color: #999
@@ -565,6 +677,42 @@ export default {
           color: #ff6b6b
           margin-left: 12px
           cursor: pointer
+          padding: 4px 8px
+          border-radius: 4px
+          transition: background 0.2s
+
+          &:hover
+            background: #fff0f0
+
+      .search-results
+        max-height: 300px
+        overflow-y: auto
+
+        .result-item
+          display: flex
+          align-items: center
+          padding: 12px 16px
+          border-bottom: 1px solid #f5f5f5
+          cursor: pointer
+          transition: background 0.2s
+
+          &:hover
+            background: #fafafa
+
+          .result-icon
+            font-size: 16px
+            margin-right: 12px
+            width: 24px
+            height: 24px
+            display: flex
+            align-items: center
+            justify-content: center
+            background: #f5f5f5
+            border-radius: 6px
+
+          .result-text
+            font-size: 14px
+            color: #333
 
       .search-hot
         padding: 16px
@@ -588,9 +736,10 @@ export default {
             margin-right: 8px
             margin-bottom: 8px
             cursor: pointer
-            transition: background 0.2s
+            transition: all 0.2s
 
             &:hover
               background: #ff6b6b
               color: #fff
+              transform: scale(1.02)
 </style>

@@ -3,6 +3,10 @@ import VueRouter from 'vue-router';
 import VueResource from 'vue-resource';
 import App from './App';
 import home from 'components/home/home';
+import mall from 'components/mall/mall';
+import mallShop from 'components/mall-shop/mall-shop';
+import order from 'components/order/order';
+import profile from 'components/profile/profile';
 import shop from 'components/shop/shop';
 import goods from 'components/goods/goods';
 import ratings from 'components/ratings/ratings';
@@ -20,6 +24,29 @@ const routes = [{
 }, {
   path: '/home',
   component: home
+}, {
+  path: '/mall',
+  component: mall
+}, {
+  path: '/mall-shop',
+  component: mallShop,
+  redirect: '/mall-shop/goods',
+  children: [{
+    path: 'goods',
+    component: goods
+  }, {
+    path: 'ratings',
+    component: ratings
+  }, {
+    path: 'seller',
+    component: seller
+  }]
+}, {
+  path: '/order',
+  component: order
+}, {
+  path: '/profile',
+  component: profile
 }, {
   path: '/shop',
   component: shop,
