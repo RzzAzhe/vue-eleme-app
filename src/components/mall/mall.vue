@@ -342,7 +342,11 @@ export default {
     display: flex
     position: relative
     overflow: hidden
-    padding-bottom: 52px
+    padding-bottom: 102px
+
+    .shopcart
+      bottom: 50px
+      z-index: 99
 
     .menu-wrapper
       flex: 0 0 85px
